@@ -1,0 +1,124 @@
+#VRML_SIM R2025a utf8
+# template language: javascript
+# license: MIT
+# Belt conveyor for the sorting cell, built like Webots' own ConveyorBelt
+# (a Track with a LinearMotor "belt_motor"), but exposes the controller so the
+# belt speed can be commanded at runtime (later: by the PLC through the bridge).
+# Two photo eyes (DistanceSensors) look across the belt:
+#   "pe_camera" - product under the camera
+#   "pe_pick"   - product at the robot pick position
+# The origin is on the floor, centred under the belt. Products move along +x.
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/Rubber.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/appearances/protos/BrushedAluminium.proto"
+
+PROTO SortingConveyor [
+  field SFVec3f    translation     0 0 0
+  field SFRotation rotation        0 0 1 0
+  field SFString   name            "conveyor"
+  field SFString   controller      "conveyor_controller"
+  field MFString   controllerArgs  []
+  field SFFloat    length          3.0      # [m] along x
+  field SFFloat    width           0.30     # [m] belt width
+  field SFFloat    beltTopHeight   0.75     # [m] height of the belt surface
+  field SFFloat    maxSpeed        0.5      # [m/s] belt motor limit
+  field SFFloat    cameraEyeX      -0.6     # [m] x of the camera photo eye
+  field SFFloat    pickEyeX        0.5      # [m] x of the pick photo eye
+]
+{
+  %<
+    const L = fields.length.value;
+    const W = fields.width.value;
+    const H = fields.beltTopHeight.value;
+    const BELT_T = 0.02;                    // belt thickness
+    const FRAME_T = 0.06;                   // side frame height
+    const LEG = 0.05;                       // leg cross-section
+    const legX = L / 2 - 0.1;
+    const legY = W / 2 - LEG / 2;
+    const eyeY = -(W / 2 + 0.02);           // photo eyes mounted on the -y side
+    const eyeZ = H + 0.008;                 // beam height: hits the plate body
+  >%
+  Robot {
+    translation IS translation
+    rotation IS rotation
+    name IS name
+    model "sorting conveyor"
+    controller IS controller
+    controllerArgs IS controllerArgs
+    children [
+      # --- Static frame (visual only) ---------------------------------------
+      %< for (const sx of [-1, 1]) { for (const sy of [-1, 1]) { >%
+      Pose {
+        translation %<= sx * legX >% %<= sy * legY >% %<= (H - BELT_T - FRAME_T) / 2 >%
+        children [
+          Shape {
+            appearance BrushedAluminium { }
+            geometry Box { size %<= LEG >% %<= LEG >% %<= H - BELT_T - FRAME_T >% }
+          }
+        ]
+      }
+      %< } } >%
+      %< for (const sy of [-1, 1]) { >%
+      Pose {
+        translation 0 %<= sy * (W / 2 + 0.01) >% %<= H - BELT_T - FRAME_T / 2 + 0.01 >%
+        children [
+          Shape {
+            appearance BrushedAluminium { }
+            geometry Box { size %<= L + 0.04 >% 0.02 %<= FRAME_T >% }
+          }
+        ]
+      }
+      %< } >%
+      # --- Moving belt ------------------------------------------------------
+      Track {
+        translation 0 0 %<= H - BELT_T / 2 >%
+        children [
+          DEF BELT_SHAPE Shape {
+            # Explicit TextureTransform is required for textureAnimation
+            appearance Rubber {
+              type "dotted"
+              textureTransform TextureTransform { scale %<= L / W >% 1 }
+            }
+            geometry DEF BELT_BO Box { size %<= L >% %<= W >% %<= BELT_T >% }
+          }
+        ]
+        boundingObject USE BELT_BO
+        physics Physics {
+          density -1
+          mass 1
+        }
+        device [
+          LinearMotor {
+            name "belt_motor"
+            maxVelocity IS maxSpeed
+            sound ""
+          }
+        ]
+        textureAnimation %<= 1 / L >% 0
+      }
+      # --- Photo eyes (beam across the belt, along +y) ------------------------
+      %< for (const eye of [["pe_camera", fields.cameraEyeX.value], ["pe_pick", fields.pickEyeX.value]]) { >%
+      DistanceSensor {
+        translation %<= eye[1] >% %<= eyeY >% %<= eyeZ >%
+        rotation 0 0 1 1.5708
+        name "%<= eye[0] >%"
+        lookupTable [
+          0    0   0
+          0.4  400 0
+        ]
+        children [
+          Pose {
+            translation -0.01 0 0
+            children [
+              Shape {
+                appearance PBRAppearance { baseColor 0.9 0.6 0.1 roughness 0.5 metalness 0 }
+                geometry Box { size 0.02 0.03 0.03 }
+              }
+            ]
+          }
+        ]
+      }
+      %< } >%
+    ]
+  }
+}

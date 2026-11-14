@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Webots generated files
+*.wbproj
+.*.wbproj
+webots/worlds/.*.jpg
+
+# AI artefacts (large)
+ai/datasets/
+ai/runs/
+*.pt

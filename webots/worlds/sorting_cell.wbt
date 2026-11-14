@@ -1,0 +1,252 @@
+#VRML_SIM R2025a utf8
+# AI Vision-Guided Robotic Sorting Cell with LiDAR Safety
+# Layout (ENU, metres): conveyor along +x at x in [-1.5, 1.5], belt top z = 0.75.
+#   camera station x = -0.6 | robot pick position x = 0.5 | OK bin after belt end
+#   UR5e on a pedestal at y = -0.5, reject bin next to it
+#   2D safety LiDAR on the operator side (y = +0.45) looking towards +y
+# Keep in sync with the "layout" section of config.yaml.
+# NOTE: do not save this world while the simulation is running - Webots would
+# store the spawned products and joint states in this file.
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/floors/protos/Floor.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/robots/universal_robots/protos/UR5e.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/humans/pedestrian/protos/Pedestrian.proto"
+EXTERNPROTO "../protos/SortingConveyor.proto"
+EXTERNPROTO "../protos/OpenBin.proto"
+IMPORTABLE EXTERNPROTO "../protos/PinPlate.proto"
+
+WorldInfo {
+  info [
+    "Simulated production cell: YOLO inspection, PLC-controlled UR5e sorting, LiDAR safety."
+  ]
+  title "AI Vision-Guided Robotic Sorting Cell"
+  basicTimeStep 16
+}
+Viewpoint {
+  orientation 0.2067 0.0856 -0.9747 2.373
+  position 3.5 3.5 2.8
+}
+TexturedBackground {
+  texture "factory"
+}
+TexturedBackgroundLight {
+  texture "factory"
+}
+Floor {
+  size 8 8
+  tileSize 1 1
+  appearance PBRAppearance {
+    baseColor 0.55 0.56 0.58
+    roughness 0.9
+    metalness 0
+  }
+}
+
+# ---------------------------------------------------------------------------
+# Conveyor (Track + belt_motor + photo eyes pe_camera / pe_pick)
+# ---------------------------------------------------------------------------
+SortingConveyor {
+  name "conveyor"
+  length 3.0
+  width 0.30
+  beltTopHeight 0.75
+  cameraEyeX -0.6
+  pickEyeX 0.5
+}
+
+# ---------------------------------------------------------------------------
+# Vision station: overhead camera looking straight down at the belt
+# ---------------------------------------------------------------------------
+Robot {
+  translation -0.6 0 0
+  name "vision_station"
+  controller "vision_camera"
+  children [
+    # Post on the +y side and a horizontal boom over the belt
+    Pose {
+      translation 0 0.35 0.7
+      children [
+        Shape {
+          appearance DEF STATION_GREY PBRAppearance { baseColor 0.3 0.3 0.32 roughness 0.6 metalness 0.3 }
+          geometry Box { size 0.05 0.05 1.4 }
+        }
+      ]
+    }
+    Pose {
+      translation 0 0.17 1.38
+      children [
+        Shape {
+          appearance USE STATION_GREY
+          geometry Box { size 0.05 0.40 0.04 }
+        }
+      ]
+    }
+    # Diffuse light next to the camera (domain randomisation will vary it later)
+    PointLight {
+      location 0 0 1.6
+      intensity 0.8
+      attenuation 0 0 1
+      radius 3
+      castShadows FALSE
+    }
+    Camera {
+      translation 0 0 1.25
+      rotation 0 1 0 1.5708          # camera x-axis (view direction) -> -z (down)
+      name "camera"
+      width 640
+      height 480
+      fieldOfView 0.8
+      recognition Recognition {
+        frameColor 0 1 0
+      }
+      children [
+        Pose {
+          translation -0.04 0 0
+          children [
+            Shape {
+              appearance PBRAppearance { baseColor 0.1 0.1 0.1 roughness 0.4 metalness 0.5 }
+              geometry Box { size 0.08 0.06 0.06 }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+
+# ---------------------------------------------------------------------------
+# Robot: UR5e on a pedestal with a vacuum suction tool
+# ---------------------------------------------------------------------------
+Solid {
+  translation 0.5 -0.5 0.375
+  name "robot_pedestal"
+  children [
+    Shape {
+      appearance PBRAppearance { baseColor 0.85 0.65 0.1 roughness 0.7 metalness 0 }
+      geometry DEF PEDESTAL_BOX Box { size 0.3 0.3 0.75 }
+    }
+  ]
+  boundingObject USE PEDESTAL_BOX
+}
+UR5e {
+  translation 0.5 -0.5 0.75
+  name "ur5e"
+  controller "ur5e_controller"
+  controllerArgs [ "--demo" ]          # stage 1 only: joint-space test motion
+  toolSlot [
+    # The toolSlot frame's +y axis points out of the flange.
+    # The Connector's x-axis is its connection axis, so rotate x -> +y.
+    Connector {
+      translation 0 0.08 0
+      rotation 0 0 1 1.5708
+      name "vacuum"
+      model "vacuum"
+      type "active"
+      distanceTolerance 0.015
+      axisTolerance 0.3
+      numberOfRotations 0
+      children [
+        # Tool body (behind the suction point, along -x of the connector)
+        Pose {
+          translation -0.045 0 0
+          rotation 0 1 0 1.5708
+          children [
+            Shape {
+              appearance PBRAppearance { baseColor 0.2 0.2 0.22 roughness 0.5 metalness 0.6 }
+              geometry Cylinder { radius 0.02 height 0.07 }
+            }
+          ]
+        }
+        # Rubber suction cup
+        Pose {
+          translation -0.005 0 0
+          rotation 0 1 0 1.5708
+          children [
+            Shape {
+              appearance PBRAppearance { baseColor 0.1 0.1 0.1 roughness 1 metalness 0 }
+              geometry Cylinder { radius 0.015 height 0.01 }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+OpenBin {
+  translation 0.95 -0.6 0
+  name "reject_bin"
+  size 0.4 0.4 0.35
+  color 0.75 0.15 0.12
+}
+# Products drop almost vertically off the belt end (x = 1.5), so the bin
+# starts just before it: x in [1.45, 1.95].
+OpenBin {
+  translation 1.7 0 0
+  name "ok_bin"
+  size 0.5 0.5 0.35
+  color 0.15 0.55 0.2
+}
+
+# ---------------------------------------------------------------------------
+# Safety: 2D LiDAR (270 deg) on the operator side, scanning at shin height
+# ---------------------------------------------------------------------------
+Robot {
+  translation 0.5 0.45 0
+  name "safety_scanner"
+  controller "safety_scanner"
+  children [
+    Pose {
+      translation 0 0 0.06
+      children [
+        Shape {
+          appearance PBRAppearance { baseColor 0.95 0.8 0.1 roughness 0.6 metalness 0 }
+          geometry Box { size 0.08 0.08 0.12 }
+        }
+      ]
+    }
+    Lidar {
+      translation 0 0 0.15
+      rotation 0 0 1 1.5708            # look towards +y (operator aisle)
+      name "safety_lidar"
+      horizontalResolution 541         # 0.5 deg resolution over 270 deg
+      fieldOfView 4.712
+      numberOfLayers 1
+      verticalFieldOfView 0.05
+      near 0.05
+      minRange 0.06
+      maxRange 6
+      type "fixed"
+      children [
+        Shape {
+          appearance PBRAppearance { baseColor 0.15 0.15 0.15 roughness 0.4 metalness 0.2 }
+          geometry Cylinder { radius 0.045 height 0.06 }
+        }
+      ]
+    }
+  ]
+}
+
+# ---------------------------------------------------------------------------
+# Operator (keyboard 1/2/3 = outside / warning zone / danger zone)
+# ---------------------------------------------------------------------------
+Pedestrian {
+  translation 0.5 3.0 1.27
+  rotation 0 0 1 -1.5708
+  name "operator"
+  controller "human_walker"
+  # Pedestrian.proto runs in "rigid" mode (controller forced to <none>, no
+  # joints) when controllerArgs is empty, so at least one argument is required.
+  # Use "--auto" instead of "--manual" for an unattended walking cycle.
+  controllerArgs [ "--manual" ]
+}
+
+# ---------------------------------------------------------------------------
+# Cell supervisor: spawns random products, removes them from the bins
+# ---------------------------------------------------------------------------
+Robot {
+  name "cell_supervisor"
+  controller "cell_supervisor"
+  supervisor TRUE
+}

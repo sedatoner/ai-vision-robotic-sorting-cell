@@ -1,0 +1,121 @@
+#VRML_SIM R2025a utf8
+# template language: javascript
+# license: MIT
+# Product handled by the sorting cell: an 80 x 80 x 15 mm plate with four pins.
+# Defects are rendered from the fields:
+#   - scratch:     scratchLength > 0 draws a dark line on the top face
+#   - color:       baseColor different from the nominal blue
+#   - missing pin: pins[i] = FALSE removes pin i
+# The origin is at the centre of the bottom face (rests directly on the belt).
+# A passive "vacuum" Connector at the top centre lets the robot's suction
+# tool (active Connector) lock onto the part.
+
+PROTO PinPlate [
+  field SFVec3f    translation    0 0 0
+  field SFRotation rotation       0 0 1 0
+  field SFString   name           "pin_plate"
+  field SFColor    baseColor      0.15 0.35 0.75
+  field SFColor    pinColor       0.75 0.75 0.78
+  field MFBool     pins           [TRUE TRUE TRUE TRUE]   # corners: (+x+y) (-x+y) (-x-y) (+x-y)
+  field SFFloat    scratchLength  0                       # [m], 0 = no scratch
+  field SFFloat    scratchWidth   0.002                   # [m]
+  field SFVec2f    scratchOffset  0 0                     # [m] centre of the scratch on the top face
+  field SFFloat    scratchAngle   0                       # [rad] around the plate's z-axis
+  field SFFloat    mass           0.15                    # [kg]
+  field SFString   customData     ""                      # ground truth, e.g. "id=3;defect=scratch"
+                                                          # (Solid has no customData field; a supervisor
+                                                          #  reads it via node.getField("customData"))
+]
+{
+  %<
+    const SIZE = 0.08;        // plate edge length
+    const THICK = 0.015;      // plate thickness
+    const PIN_R = 0.006;      // pin radius
+    const PIN_H = 0.02;       // pin height
+    const PIN_POS = 0.026;    // pin centre distance from plate centre (per axis)
+    const CORNERS = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
+    const pins = fields.pins.value;
+    const color = fields.baseColor.value;
+    const scratchOffset = fields.scratchOffset.value;
+  >%
+  Solid {
+    translation IS translation
+    rotation IS rotation
+    name IS name
+    recognitionColors [ %<= color.r >% %<= color.g >% %<= color.b >% ]
+    children [
+      # Plate body
+      Pose {
+        translation 0 0 %<= THICK / 2 >%
+        children [
+          Shape {
+            appearance PBRAppearance {
+              baseColor IS baseColor
+              roughness 0.45
+              metalness 0
+            }
+            geometry Box { size %<= SIZE >% %<= SIZE >% %<= THICK >% }
+          }
+        ]
+      }
+      # Pins (only those flagged TRUE)
+      %< for (let i = 0; i < CORNERS.length; i++) {
+           const present = i < pins.length ? pins[i] : true;
+           if (!present) continue;
+           const px = CORNERS[i][0] * PIN_POS;
+           const py = CORNERS[i][1] * PIN_POS; >%
+      Pose {
+        translation %<= px >% %<= py >% %<= THICK + PIN_H / 2 >%
+        children [
+          Shape {
+            appearance PBRAppearance {
+              baseColor IS pinColor
+              roughness 0.3
+              metalness 0.7
+            }
+            geometry Cylinder { radius %<= PIN_R >% height %<= PIN_H >% subdivision 16 }
+          }
+        ]
+      }
+      %< } >%
+      # Scratch defect: thin dark strip lying on the top face
+      %< if (fields.scratchLength.value > 0) { >%
+      Pose {
+        translation %<= scratchOffset.x >% %<= scratchOffset.y >% %<= THICK + 0.0003 >%
+        rotation 0 0 1 %<= fields.scratchAngle.value >%
+        children [
+          Shape {
+            appearance PBRAppearance {
+              baseColor 0.06 0.06 0.06
+              roughness 1
+              metalness 0
+            }
+            geometry Box { size %<= fields.scratchLength.value >% %<= fields.scratchWidth.value >% 0.0006 }
+          }
+        ]
+      }
+      %< } >%
+      # Suction target: the Connector x-axis must point up (towards the tool)
+      Connector {
+        translation 0 0 %<= THICK >%
+        rotation 0 1 0 -1.5708
+        name "vacuum_target"
+        model "vacuum"
+        type "passive"
+        distanceTolerance 0.015
+        axisTolerance 0.3
+        numberOfRotations 0
+      }
+    ]
+    boundingObject Pose {
+      translation 0 0 %<= THICK / 2 >%
+      children [
+        Box { size %<= SIZE >% %<= SIZE >% %<= THICK >% }
+      ]
+    }
+    physics Physics {
+      density -1
+      mass IS mass
+    }
+  }
+}

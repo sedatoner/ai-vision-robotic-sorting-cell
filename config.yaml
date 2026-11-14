@@ -1,0 +1,89 @@
+# ---------------------------------------------------------------------------
+# Central configuration for the sorting cell.
+# All runtime parameters (addresses, tag names, thresholds, simulation
+# settings) live here - no hard-coded values in the code.
+#
+# Coordinates are Webots world coordinates (ENU: x = conveyor flow direction,
+# y = left, z = up), in metres. The geometry in webots/worlds/sorting_cell.wbt
+# must match the values in the "layout" section.
+# ---------------------------------------------------------------------------
+
+logging:
+  level: INFO
+  format: "%(asctime)s [%(name)s] %(levelname)s: %(message)s"
+
+layout:
+  belt_top_z: 0.75          # belt surface height
+  belt_length: 3.0          # along x, centred at x = 0
+  belt_width: 0.30
+  camera_x: -0.60           # vision station (camera optical axis)
+  pick_x: 0.50              # robot pick position (photo eye)
+
+conveyor:
+  nominal_speed_mps: 0.15   # belt speed at 100 %
+  direction: 1              # +1 = products move to +x; -1 if the belt runs backwards
+  photo_eye_threshold: 300  # raw DistanceSensor value below this = product present
+
+products:
+  seed: null                # null = different every run; integer = reproducible
+  spawn_x: -1.40
+  spawn_y_jitter: 0.04      # random lateral offset +/- [m]
+  spawn_interval_s: [3.0, 6.0]   # uniform random interval between products
+  spawn_clearance_m: 0.15   # do not spawn if a product is still this close to the spawn point
+  max_products: 25          # safety limit for the simulation
+  despawn_x: 1.60           # past the conveyor end -> fell into the OK bin
+  fallen_z: 0.50            # below this height the product is in a bin / on the floor
+  despawn_delay_s: 3.0      # time a product stays in a bin before it is deleted
+  defect_probability: 0.30
+  defect_weights:           # relative weights of the defect types
+    scratch: 1.0
+    color: 1.0
+    missing_pin: 1.0
+  nominal_color: [0.15, 0.35, 0.75]
+  color_jitter: 0.03        # small random variation on OK products
+  defect_colors:            # base colours used for the "color" defect
+    - [0.80, 0.25, 0.15]
+    - [0.85, 0.60, 0.10]
+    - [0.20, 0.60, 0.25]
+    - [0.45, 0.45, 0.45]
+
+robot:
+  # Home pose: tool pointing down, arm clear of the conveyor [rad]
+  home_pose:
+    shoulder_pan_joint: 1.5708
+    shoulder_lift_joint: -1.5708
+    elbow_joint: 1.5708
+    wrist_1_joint: -1.5708
+    wrist_2_joint: -1.5708
+    wrist_3_joint: 0.0
+  joint_speed_rad_s: 1.0
+  position_tolerance_rad: 0.01
+  # Stage 1 test motion (controller arg --demo): home -> towards reject bin -> home.
+  # At zero angles the UR5e arm points along +x of its base, so pan = 90 deg
+  # points at the conveyor. Keeping lift + elbow + wrist_1 = -90 deg keeps the
+  # tool vertical (pointing down).
+  demo_pose:
+    shoulder_pan_joint: -0.2
+    shoulder_lift_joint: -1.2
+    elbow_joint: 1.6
+    wrist_1_joint: -1.9708
+    wrist_2_joint: -1.5708
+    wrist_3_joint: 0.0
+  demo_dwell_s: 1.0
+
+vision:
+  log_period_s: 2.0
+
+lidar:
+  device_name: "safety_lidar"
+  log_period_s: 1.0
+
+human:
+  speed_mps: 1.0
+  hip_height: 1.27          # Pedestrian PROTO origin height
+  # Named positions (x, y). Keyboard: 1 = outside, 2 = warning, 3 = danger
+  positions:
+    outside: [0.50, 3.00]
+    warning: [0.50, 1.80]
+    danger:  [0.50, 1.00]
+  auto_dwell_s: 6.0         # dwell time per position in --auto mode

@@ -1,0 +1,56 @@
+#VRML_SIM R2025a utf8
+# template language: javascript
+# license: MIT
+# Static open-top bin (floor + four walls) used as OK / reject container.
+# The origin is on the floor at the centre of the bin.
+
+PROTO OpenBin [
+  field SFVec3f    translation  0 0 0
+  field SFRotation rotation     0 0 1 0
+  field SFString   name         "bin"
+  field SFVec3f    size         0.4 0.4 0.35   # outer dimensions [m]
+  field SFFloat    wall         0.01           # wall thickness [m]
+  field SFColor    color        0.2 0.2 0.2
+]
+{
+  %<
+    const s = fields.size.value;
+    const t = fields.wall.value;
+    // [x, y, z, sizeX, sizeY, sizeZ] of each panel
+    const panels = [
+      [0, 0, t / 2, s.x, s.y, t],                              // floor
+      [ (s.x - t) / 2, 0, s.z / 2, t, s.y, s.z],               // +x wall
+      [-(s.x - t) / 2, 0, s.z / 2, t, s.y, s.z],               // -x wall
+      [0,  (s.y - t) / 2, s.z / 2, s.x, t, s.z],               // +y wall
+      [0, -(s.y - t) / 2, s.z / 2, s.x, t, s.z],               // -y wall
+    ];
+  >%
+  Solid {
+    translation IS translation
+    rotation IS rotation
+    name IS name
+    children [
+      %< for (const p of panels) { >%
+      Pose {
+        translation %<= p[0] >% %<= p[1] >% %<= p[2] >%
+        children [
+          Shape {
+            appearance PBRAppearance { baseColor IS color roughness 0.8 metalness 0 }
+            geometry Box { size %<= p[3] >% %<= p[4] >% %<= p[5] >% }
+          }
+        ]
+      }
+      %< } >%
+    ]
+    boundingObject Group {
+      children [
+        %< for (const p of panels) { >%
+        Pose {
+          translation %<= p[0] >% %<= p[1] >% %<= p[2] >%
+          children [ Box { size %<= p[3] >% %<= p[4] >% %<= p[5] >% } ]
+        }
+        %< } >%
+      ]
+    }
+  }
+}

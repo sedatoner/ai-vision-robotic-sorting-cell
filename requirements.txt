@@ -1,0 +1,7 @@
+# Stage 1 - Webots scene
+PyYAML>=6.0
+numpy>=1.26
+pytest>=8.0
+
+# Later stages (added as each stage is implemented):
+# ultralytics, opencv-python, asyncua, fastapi, uvicorn
