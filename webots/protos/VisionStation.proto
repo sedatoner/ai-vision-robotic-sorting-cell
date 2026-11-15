@@ -1,0 +1,85 @@
+#VRML_SIM R2025a utf8
+# license: MIT
+# Vision inspection station: a post with a boom over the belt, an overhead
+# Camera (640 x 480, FOV 0.8 rad) looking straight down and a lamp next to it.
+#
+# Used by two worlds so both see the belt through exactly the same camera:
+#   sorting_cell.wbt - controller "vision_camera" (runtime inspection)
+#   dataset_gen.wbt  - controller "dataset_generator", supervisor TRUE
+#                      (synthetic YOLO dataset with domain randomisation)
+#
+# The lamp fields are linked with IS (this PROTO has no template code), so a
+# supervisor can change them at runtime without the node being regenerated.
+# Camera coordinate frame (Webots FLU): x = view direction, y = left, z = up.
+
+PROTO VisionStation [
+  field SFVec3f    translation     -0.6 0 0
+  field SFRotation rotation        0 0 1 0
+  field SFString   name            "vision_station"
+  field SFString   controller      "vision_camera"
+  field MFString   controllerArgs  []
+  field SFBool     supervisor      FALSE
+  field SFFloat    lampIntensity   0.8
+  field SFVec3f    lampLocation    0 0 1.6
+]
+{
+  Robot {
+    translation IS translation
+    rotation IS rotation
+    name IS name
+    controller IS controller
+    controllerArgs IS controllerArgs
+    supervisor IS supervisor
+    children [
+      # Post on the +y side and a horizontal boom over the belt
+      Pose {
+        translation 0 0.35 0.7
+        children [
+          Shape {
+            appearance DEF STATION_GREY PBRAppearance { baseColor 0.3 0.3 0.32 roughness 0.6 metalness 0.3 }
+            geometry Box { size 0.05 0.05 1.4 }
+          }
+        ]
+      }
+      Pose {
+        translation 0 0.17 1.38
+        children [
+          Shape {
+            appearance USE STATION_GREY
+            geometry Box { size 0.05 0.40 0.04 }
+          }
+        ]
+      }
+      # Diffuse lamp next to the camera (randomised during dataset generation)
+      PointLight {
+        location IS lampLocation
+        intensity IS lampIntensity
+        attenuation 0 0 1
+        radius 3
+        castShadows FALSE
+      }
+      DEF CAMERA Camera {
+        translation 0 0 1.25
+        rotation 0 1 0 1.5708          # camera x-axis (view direction) -> -z (down)
+        name "camera"
+        width 640
+        height 480
+        fieldOfView 0.8
+        recognition Recognition {
+          frameColor 0 1 0
+        }
+        children [
+          Pose {
+            translation -0.04 0 0
+            children [
+              Shape {
+                appearance PBRAppearance { baseColor 0.1 0.1 0.1 roughness 0.4 metalness 0.5 }
+                geometry Box { size 0.08 0.06 0.06 }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

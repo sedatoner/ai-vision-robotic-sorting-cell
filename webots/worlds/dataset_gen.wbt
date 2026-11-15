@@ -1,0 +1,62 @@
+#VRML_SIM R2025a utf8
+# Synthetic dataset world (stage 2).
+# Only the parts the camera can see: floor, conveyor (belt stopped) and the
+# same VisionStation PROTO as sorting_cell.wbt. The station runs the
+# "dataset_generator" supervisor controller, which spawns random products,
+# randomises the lights (DR_SUN, BG_LIGHT, station lamp) and writes a YOLO
+# dataset to ai/datasets/sorting (see config.yaml -> dataset).
+# Run with the "Run fastest" (>>>) button. Do not save the world while running.
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/floors/protos/Floor.proto"
+EXTERNPROTO "../protos/SortingConveyor.proto"
+EXTERNPROTO "../protos/VisionStation.proto"
+IMPORTABLE EXTERNPROTO "../protos/PinPlate.proto"
+
+WorldInfo {
+  info [
+    "Synthetic YOLO dataset generation with domain randomisation."
+  ]
+  title "Sorting Cell - Dataset Generation"
+  basicTimeStep 16
+}
+Viewpoint {
+  orientation 0.2067 0.0856 -0.9747 2.373
+  position 0.9 1.6 2.0
+}
+TexturedBackground {
+  texture "factory"
+}
+DEF BG_LIGHT TexturedBackgroundLight {
+  texture "factory"
+}
+DEF DR_SUN DirectionalLight {
+  direction 0 0 -1
+  intensity 0.5
+  castShadows TRUE
+}
+Floor {
+  size 8 8
+  tileSize 1 1
+  appearance PBRAppearance {
+    baseColor 0.55 0.56 0.58
+    roughness 0.9
+    metalness 0
+  }
+}
+SortingConveyor {
+  name "conveyor"
+  controller "<none>"
+  length 3.0
+  width 0.30
+  beltTopHeight 0.75
+  cameraEyeX -0.6
+  pickEyeX 0.5
+}
+VisionStation {
+  translation -0.6 0 0
+  name "vision_station"
+  controller "dataset_generator"
+  supervisor TRUE
+}

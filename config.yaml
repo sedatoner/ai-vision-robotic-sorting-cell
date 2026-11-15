@@ -73,6 +73,13 @@ robot:
 
 vision:
   log_period_s: 2.0
+  model_path: ai/models/best.pt       # trained in ai/train_colab.ipynb
+  confidence_threshold: 0.5           # detections below this are ignored
+  nms_iou: 0.5
+  # Fail-safe rule (decided in the PLC, mirrored here for evaluation only):
+  # a part counts as OK only if the "ok" confidence is at least this value,
+  # otherwise it is rejected as NOK. See docs/model_report.md.
+  ok_min_confidence: 0.90
 
 lidar:
   device_name: "safety_lidar"
@@ -87,3 +94,32 @@ human:
     warning: [0.50, 1.80]
     danger:  [0.50, 1.00]
   auto_dwell_s: 6.0         # dwell time per position in --auto mode
+
+# ---------------------------------------------------------------------------
+# Stage 2: synthetic dataset (webots/worlds/dataset_gen.wbt)
+# ---------------------------------------------------------------------------
+dataset:
+  output_dir: ai/datasets/sorting      # relative to the repository root
+  num_images: 2000
+  seed: 42                             # integer = reproducible dataset
+  split_ratios: {train: 0.7, val: 0.2, test: 0.1}
+  jpeg_quality: 90
+  settle_steps: 4                      # physics steps before the image is taken
+  empty_frame_probability: 0.05        # background-only images (no product)
+  products_per_image_weights: [0.7, 0.3]   # P(1 product), P(2 products)
+  placement_x_range: 0.10              # +/- around camera_x [m] (along the belt)
+  placement_y_range: 0.09              # +/- across the belt [m]
+  min_product_distance: 0.12           # centre distance between products [m]
+  edge_margin_px: 4                    # keep every box this far inside the image
+  # Box used for the label = plate body (must match webots/protos/PinPlate.proto)
+  product_box_m: [0.08, 0.08, 0.015]
+  # Class balance: 25 % OK, 25 % each defect (overrides the "products" values)
+  defect_probability: 0.75
+  color_jitter: 0.04
+  randomize:
+    lamp_intensity: [0.3, 1.5]
+    lamp_offset_xy: 0.30               # [m] around the camera
+    lamp_height: [1.35, 1.90]          # [m] above the station origin
+    sun_intensity: [0.0, 1.2]
+    sun_tilt_deg: [0.0, 50.0]          # angle from vertical
+    background_luminosity: [0.5, 1.5]

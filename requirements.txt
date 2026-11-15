@@ -3,5 +3,9 @@ PyYAML>=6.0
 numpy>=1.26
 pytest>=8.0
 
+# Stage 2 - synthetic dataset tools (training itself runs on Google Colab)
+opencv-python>=4.9
+ultralytics>=8.3,<9        # local evaluation + inference (CPU PyTorch is pulled in)
+
 # Later stages (added as each stage is implemented):
-# ultralytics, opencv-python, asyncua, fastapi, uvicorn
+# asyncua, fastapi, uvicorn

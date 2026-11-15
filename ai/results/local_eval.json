@@ -1,0 +1,103 @@
+{
+  "split": "test",
+  "images": 215,
+  "conf": 0.5,
+  "labels": [
+    "ok",
+    "scratch",
+    "color",
+    "missing_pin",
+    "background"
+  ],
+  "confusion_rows_predicted_cols_true": [
+    [
+      67,
+      0,
+      3,
+      0,
+      0
+    ],
+    [
+      0,
+      85,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      63,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      56,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "ok_nok": {
+    "nok_total": 207,
+    "nok_rejected": 204,
+    "nok_passed_as_ok": 3,
+    "nok_not_detected": 0,
+    "ok_total": 67,
+    "ok_false_reject": 0,
+    "ok_not_detected": 0,
+    "false_alarms": 0
+  },
+  "ok_min_confidence": 0.9,
+  "ok_nok_with_failsafe_rule": {
+    "nok_total": 207,
+    "nok_rejected": 207,
+    "nok_passed_as_ok": 0,
+    "nok_not_detected": 0,
+    "ok_total": 67,
+    "ok_false_reject": 0,
+    "ok_not_detected": 0,
+    "false_alarms": 0
+  },
+  "errors": [
+    {
+      "image": "img_00065.jpg",
+      "wrong": [
+        "true color -> predicted ok"
+      ],
+      "confidences": [
+        0.597
+      ]
+    },
+    {
+      "image": "img_00198.jpg",
+      "wrong": [
+        "true color -> predicted ok"
+      ],
+      "confidences": [
+        0.713
+      ]
+    },
+    {
+      "image": "img_01233.jpg",
+      "wrong": [
+        "true color -> predicted ok"
+      ],
+      "confidences": [
+        0.534
+      ]
+    }
+  ],
+  "cpu_ms_per_image": {
+    "mean": 113.2,
+    "max": 216.7
+  }
+}

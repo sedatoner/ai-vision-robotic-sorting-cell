@@ -13,3 +13,4 @@ webots/worlds/.*.jpg
 ai/datasets/
 ai/runs/
 *.pt
+!ai/models/best.pt

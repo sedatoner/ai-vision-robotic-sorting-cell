@@ -15,6 +15,7 @@ EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/project
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/humans/pedestrian/protos/Pedestrian.proto"
 EXTERNPROTO "../protos/SortingConveyor.proto"
 EXTERNPROTO "../protos/OpenBin.proto"
+EXTERNPROTO "../protos/VisionStation.proto"
 IMPORTABLE EXTERNPROTO "../protos/PinPlate.proto"
 
 WorldInfo {
@@ -59,61 +60,10 @@ SortingConveyor {
 # ---------------------------------------------------------------------------
 # Vision station: overhead camera looking straight down at the belt
 # ---------------------------------------------------------------------------
-Robot {
+VisionStation {
   translation -0.6 0 0
   name "vision_station"
   controller "vision_camera"
-  children [
-    # Post on the +y side and a horizontal boom over the belt
-    Pose {
-      translation 0 0.35 0.7
-      children [
-        Shape {
-          appearance DEF STATION_GREY PBRAppearance { baseColor 0.3 0.3 0.32 roughness 0.6 metalness 0.3 }
-          geometry Box { size 0.05 0.05 1.4 }
-        }
-      ]
-    }
-    Pose {
-      translation 0 0.17 1.38
-      children [
-        Shape {
-          appearance USE STATION_GREY
-          geometry Box { size 0.05 0.40 0.04 }
-        }
-      ]
-    }
-    # Diffuse light next to the camera (domain randomisation will vary it later)
-    PointLight {
-      location 0 0 1.6
-      intensity 0.8
-      attenuation 0 0 1
-      radius 3
-      castShadows FALSE
-    }
-    Camera {
-      translation 0 0 1.25
-      rotation 0 1 0 1.5708          # camera x-axis (view direction) -> -z (down)
-      name "camera"
-      width 640
-      height 480
-      fieldOfView 0.8
-      recognition Recognition {
-        frameColor 0 1 0
-      }
-      children [
-        Pose {
-          translation -0.04 0 0
-          children [
-            Shape {
-              appearance PBRAppearance { baseColor 0.1 0.1 0.1 roughness 0.4 metalness 0.5 }
-              geometry Box { size 0.08 0.06 0.06 }
-            }
-          ]
-        }
-      ]
-    }
-  ]
 }
 
 # ---------------------------------------------------------------------------

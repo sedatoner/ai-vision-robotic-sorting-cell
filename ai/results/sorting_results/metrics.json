@@ -1,0 +1,96 @@
+{
+  "model": "yolo11n",
+  "imgsz": 640,
+  "epochs_trained": 37,
+  "test_images": 215,
+  "overall": {
+    "precision": 0.9984099167279399,
+    "recall": 0.9815935219257323,
+    "mAP50": 0.995,
+    "mAP50_95": 0.9942228929924241
+  },
+  "per_class": {
+    "ok": {
+      "precision": 0.9961871905095722,
+      "recall": 1.0,
+      "mAP50": 0.995,
+      "mAP50_95": 0.9949999999999999
+    },
+    "scratch": {
+      "precision": 0.9988975481315558,
+      "recall": 1.0,
+      "mAP50": 0.995,
+      "mAP50_95": 0.9949999999999999
+    },
+    "color": {
+      "precision": 1.0,
+      "recall": 0.9263740877029296,
+      "mAP50": 0.995,
+      "mAP50_95": 0.9918915719696969
+    },
+    "missing_pin": {
+      "precision": 0.9985549282706314,
+      "recall": 1.0,
+      "mAP50": 0.995,
+      "mAP50_95": 0.9949999999999999
+    }
+  },
+  "binary_ok_nok": {
+    "nok_recall": 0.9855072463768116,
+    "nok_passed_as_ok": 3,
+    "nok_not_detected": 0,
+    "ok_false_reject_rate": 0.0
+  },
+  "confusion_matrix": {
+    "labels": [
+      "ok",
+      "scratch",
+      "color",
+      "missing_pin",
+      "background"
+    ],
+    "rows_predicted_cols_true": [
+      [
+        67,
+        0,
+        3,
+        0,
+        38
+      ],
+      [
+        0,
+        85,
+        0,
+        0,
+        5
+      ],
+      [
+        0,
+        0,
+        63,
+        0,
+        9
+      ],
+      [
+        0,
+        0,
+        0,
+        56,
+        34
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "inference_ms_per_image_gpu": {
+    "preprocess": 3.973627525585978,
+    "inference": 5.568261032556959,
+    "loss": 0.0007771069820507343,
+    "postprocess": 5.250874883723703
+  }
+}
