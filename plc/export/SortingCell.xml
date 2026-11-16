@@ -1,0 +1,3749 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<project xmlns="http://www.plcopen.org/xml/tc6_0200">
+  <fileHeader companyName="" productName="CODESYS" productVersion="CODESYS V3.5 SP22 Patch 4" creationDateTime="2026-11-16T19:32:33.7816846" />
+  <contentHeader name="SortingCell.project" modificationDateTime="2026-11-16T19:24:51.9303194">
+    <coordinateInfo>
+      <fbd>
+        <scaling x="1" y="1" />
+      </fbd>
+      <ld>
+        <scaling x="1" y="1" />
+      </ld>
+      <sfc>
+        <scaling x="1" y="1" />
+      </sfc>
+    </coordinateInfo>
+    <addData>
+      <data name="http://www.3s-software.com/plcopenxml/projectinformation" handleUnknown="implementation">
+        <ProjectInformation />
+      </data>
+    </addData>
+  </contentHeader>
+  <types>
+    <dataTypes>
+      <dataType name="ST_Alarm">
+        <baseType>
+          <struct>
+            <variable name="Code">
+              <type>
+                <INT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> = index, see docs/alarm_list.md </xhtml>
+              </documentation>
+            </variable>
+            <variable name="Priority">
+              <type>
+                <INT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> 1 = highest </xhtml>
+              </documentation>
+            </variable>
+            <variable name="Condition">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> cause present now </xhtml>
+              </documentation>
+            </variable>
+            <variable name="Latched">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> alarm active (shown on the panel) </xhtml>
+              </documentation>
+            </variable>
+            <variable name="Acked">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> acknowledged by Reset </xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml">(* One alarm. Latched while the cause is present or not yet acknowledged. *)
+TYPE ST_Alarm :
+STRUCT
+    Code            : INT;          (* = index, see docs/alarm_list.md *)
+    Priority        : INT;          (* 1 = highest *)
+    Condition       : BOOL;         (* cause present now *)
+    Latched         : BOOL;         (* alarm active (shown on the panel) *)
+    Acked           : BOOL;         (* acknowledged by Reset *)
+END_STRUCT
+END_TYPE
+</xhtml>
+            </InterfaceAsPlainText>
+          </data>
+        </addData>
+        <documentation>
+          <xhtml xmlns="http://www.w3.org/1999/xhtml"> One alarm. Latched while the cause is present or not yet acknowledged. </xhtml>
+        </documentation>
+      </dataType>
+      <dataType name="ST_CellStatus">
+        <baseType>
+          <struct>
+            <variable name="State">
+              <type>
+                <INT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> c_STATE_* </xhtml>
+              </documentation>
+            </variable>
+            <variable name="StateText">
+              <type>
+                <string length="20" />
+              </type>
+            </variable>
+            <variable name="ReadyToStart">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Start would be accepted now </xhtml>
+              </documentation>
+            </variable>
+            <variable name="PlcHeartbeat">
+              <type>
+                <DINT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> +1 every PLC cycle </xhtml>
+              </documentation>
+            </variable>
+            <variable name="ActiveAlarms">
+              <type>
+                <INT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> latched alarms </xhtml>
+              </documentation>
+            </variable>
+            <variable name="UnackedAlarms">
+              <type>
+                <INT />
+              </type>
+            </variable>
+            <variable name="HighestPriority">
+              <type>
+                <INT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> 0 = no alarm, 1 = highest </xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml">(* Cell status for the bridge and the web panel (all written by the PLC). *)
+TYPE ST_CellStatus :
+STRUCT
+    State           : INT;          (* c_STATE_* *)
+    StateText       : STRING(20);
+    ReadyToStart    : BOOL;         (* Start would be accepted now *)
+    PlcHeartbeat    : DINT;         (* +1 every PLC cycle *)
+    ActiveAlarms    : INT;          (* latched alarms *)
+    UnackedAlarms   : INT;
+    HighestPriority : INT;          (* 0 = no alarm, 1 = highest *)
+END_STRUCT
+END_TYPE
+</xhtml>
+            </InterfaceAsPlainText>
+          </data>
+        </addData>
+        <documentation>
+          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Cell status for the bridge and the web panel (all written by the PLC). </xhtml>
+        </documentation>
+      </dataType>
+      <dataType name="ST_CommIO">
+        <baseType>
+          <struct>
+            <variable name="BridgeHeartbeat">
+              <type>
+                <DINT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> In:  incremented by the bridge (e.g. every 100 ms) </xhtml>
+              </documentation>
+            </variable>
+            <variable name="BridgeOk">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Out: heartbeat within timeout </xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml">(* Bridge connection supervision. *)
+TYPE ST_CommIO :
+STRUCT
+    BridgeHeartbeat : DINT;         (* In:  incremented by the bridge (e.g. every 100 ms) *)
+    BridgeOk        : BOOL;         (* Out: heartbeat within timeout *)
+END_STRUCT
+END_TYPE
+</xhtml>
+            </InterfaceAsPlainText>
+          </data>
+        </addData>
+        <documentation>
+          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Bridge connection supervision. </xhtml>
+        </documentation>
+      </dataType>
+      <dataType name="ST_ConveyorIO">
+        <baseType>
+          <struct>
+            <variable name="PhotoEyeCamera">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> In:  part under the camera </xhtml>
+              </documentation>
+            </variable>
+            <variable name="PhotoEyePick">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> In:  part at the robot pick position </xhtml>
+              </documentation>
+            </variable>
+            <variable name="Run">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Out: belt motor on </xhtml>
+              </documentation>
+            </variable>
+            <variable name="SpeedPercent">
+              <type>
+                <REAL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Out: belt speed, % of nominal </xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml">(* Conveyor signals. In = written by the bridge, Out = written by the PLC. *)
+TYPE ST_ConveyorIO :
+STRUCT
+    PhotoEyeCamera  : BOOL;         (* In:  part under the camera *)
+    PhotoEyePick    : BOOL;         (* In:  part at the robot pick position *)
+    Run             : BOOL;         (* Out: belt motor on *)
+    SpeedPercent    : REAL;         (* Out: belt speed, % of nominal *)
+END_STRUCT
+END_TYPE
+</xhtml>
+            </InterfaceAsPlainText>
+          </data>
+        </addData>
+        <documentation>
+          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Conveyor signals. In = written by the bridge, Out = written by the PLC. </xhtml>
+        </documentation>
+      </dataType>
+      <dataType name="ST_HmiCmd">
+        <baseType>
+          <struct>
+            <variable name="Start">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> pulse </xhtml>
+              </documentation>
+            </variable>
+            <variable name="Stop">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> pulse </xhtml>
+              </documentation>
+            </variable>
+            <variable name="Reset">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> pulse: acknowledge alarms + reset </xhtml>
+              </documentation>
+            </variable>
+            <variable name="ManualMode">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> switch </xhtml>
+              </documentation>
+            </variable>
+            <variable name="JogConveyor">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> hold, Manual only </xhtml>
+              </documentation>
+            </variable>
+            <variable name="ManualPick">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> pulse, Manual only </xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml">(* Operator commands from the web panel. Pulse commands are set TRUE by the
+   panel and cleared by the PLC after it has read them. *)
+TYPE ST_HmiCmd :
+STRUCT
+    Start           : BOOL;         (* pulse *)
+    Stop            : BOOL;         (* pulse *)
+    Reset           : BOOL;         (* pulse: acknowledge alarms + reset *)
+    ManualMode      : BOOL;         (* switch *)
+    JogConveyor     : BOOL;         (* hold, Manual only *)
+    ManualPick      : BOOL;         (* pulse, Manual only *)
+END_STRUCT
+END_TYPE
+</xhtml>
+            </InterfaceAsPlainText>
+          </data>
+        </addData>
+        <documentation>
+          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Operator commands from the web panel. Pulse commands are set TRUE by the
+   panel and cleared by the PLC after it has read them. </xhtml>
+        </documentation>
+      </dataType>
+      <dataType name="ST_RobotIO">
+        <baseType>
+          <struct>
+            <variable name="PickCmd">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Out: pick the part at the pick position </xhtml>
+              </documentation>
+            </variable>
+            <variable name="SpeedFactor">
+              <type>
+                <REAL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Out: 0..1 of the programmed speed </xhtml>
+              </documentation>
+            </variable>
+            <variable name="Busy">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> In:  robot is moving </xhtml>
+              </documentation>
+            </variable>
+            <variable name="Done">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> In:  part placed in the reject bin </xhtml>
+              </documentation>
+            </variable>
+            <variable name="Error">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> In:  robot reports an error </xhtml>
+              </documentation>
+            </variable>
+            <variable name="PickCount">
+              <type>
+                <DINT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Out: completed picks </xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml">(* Robot handshake: PickCmd stays TRUE until Done; the robot drops Done
+   after PickCmd went FALSE. *)
+TYPE ST_RobotIO :
+STRUCT
+    PickCmd         : BOOL;         (* Out: pick the part at the pick position *)
+    SpeedFactor     : REAL;         (* Out: 0..1 of the programmed speed *)
+    Busy            : BOOL;         (* In:  robot is moving *)
+    Done            : BOOL;         (* In:  part placed in the reject bin *)
+    Error           : BOOL;         (* In:  robot reports an error *)
+    PickCount       : DINT;         (* Out: completed picks *)
+END_STRUCT
+END_TYPE
+</xhtml>
+            </InterfaceAsPlainText>
+          </data>
+        </addData>
+        <documentation>
+          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Robot handshake: PickCmd stays TRUE until Done; the robot drops Done
+   after PickCmd went FALSE. </xhtml>
+        </documentation>
+      </dataType>
+      <dataType name="ST_SafetyIO">
+        <baseType>
+          <struct>
+            <variable name="EStopOk">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> In:  E-Stop not pressed </xhtml>
+              </documentation>
+            </variable>
+            <variable name="WarnFieldFree">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> In:  LiDAR warning field free </xhtml>
+              </documentation>
+            </variable>
+            <variable name="ProtFieldFree">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> In:  LiDAR protective field free </xhtml>
+              </documentation>
+            </variable>
+            <variable name="LidarOk">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> In:  scanner healthy </xhtml>
+              </documentation>
+            </variable>
+            <variable name="Zone">
+              <type>
+                <INT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Out: 0 clear, 1 warning, 2 danger, 3 fault </xhtml>
+              </documentation>
+            </variable>
+            <variable name="SpeedFactor">
+              <type>
+                <REAL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Out: 1.0, 0.3 (warning) or 0.0 (stop) </xhtml>
+              </documentation>
+            </variable>
+            <variable name="ProtectiveStop">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Out: latched until field free + Reset </xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml">(* Safety signals. Inputs are TRUE = safe (like OSSD outputs or NC contacts),
+   so a lost or default value (FALSE) always means "not safe". *)
+TYPE ST_SafetyIO :
+STRUCT
+    EStopOk         : BOOL;         (* In:  E-Stop not pressed *)
+    WarnFieldFree   : BOOL;         (* In:  LiDAR warning field free *)
+    ProtFieldFree   : BOOL;         (* In:  LiDAR protective field free *)
+    LidarOk         : BOOL;         (* In:  scanner healthy *)
+    Zone            : INT;          (* Out: 0 clear, 1 warning, 2 danger, 3 fault *)
+    SpeedFactor     : REAL;         (* Out: 1.0, 0.3 (warning) or 0.0 (stop) *)
+    ProtectiveStop  : BOOL;         (* Out: latched until field free + Reset *)
+END_STRUCT
+END_TYPE
+</xhtml>
+            </InterfaceAsPlainText>
+          </data>
+        </addData>
+        <documentation>
+          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Safety signals. Inputs are TRUE = safe (like OSSD outputs or NC contacts),
+   so a lost or default value (FALSE) always means "not safe". </xhtml>
+        </documentation>
+      </dataType>
+      <dataType name="ST_VisionIO">
+        <baseType>
+          <struct>
+            <variable name="ResultClass">
+              <type>
+                <INT />
+              </type>
+              <initialValue>
+                <simpleValue value="-1" />
+              </initialValue>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> In:  -1 none, 0 ok, 1 scratch, 2 color, 3 missing_pin </xhtml>
+              </documentation>
+            </variable>
+            <variable name="ResultConfidence">
+              <type>
+                <REAL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> In:  0..1 </xhtml>
+              </documentation>
+            </variable>
+            <variable name="ResultId">
+              <type>
+                <DINT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> In:  incremented after each new result </xhtml>
+              </documentation>
+            </variable>
+            <variable name="Heartbeat">
+              <type>
+                <DINT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> In:  vision service alive counter </xhtml>
+              </documentation>
+            </variable>
+            <variable name="ServiceOk">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Out: vision heartbeat within timeout </xhtml>
+              </documentation>
+            </variable>
+            <variable name="LastDecision">
+              <type>
+                <INT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Out: 0 none, 1 OK, 2 NOK </xhtml>
+              </documentation>
+            </variable>
+            <variable name="OkCount">
+              <type>
+                <DINT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Out: parts classified OK </xhtml>
+              </documentation>
+            </variable>
+            <variable name="NokCount">
+              <type>
+                <DINT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Out: parts classified NOK </xhtml>
+              </documentation>
+            </variable>
+            <variable name="QueueCount">
+              <type>
+                <INT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Out: parts between camera and robot </xhtml>
+              </documentation>
+            </variable>
+            <variable name="MissingResults">
+              <type>
+                <DINT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Out: parts that passed the camera without a result </xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml">(* Vision result handshake: the bridge writes ResultClass and ResultConfidence,
+   then increments ResultId. One new ResultId = one inspected part. *)
+TYPE ST_VisionIO :
+STRUCT
+    ResultClass      : INT := -1;   (* In:  -1 none, 0 ok, 1 scratch, 2 color, 3 missing_pin *)
+    ResultConfidence : REAL;        (* In:  0..1 *)
+    ResultId         : DINT;        (* In:  incremented after each new result *)
+    Heartbeat        : DINT;        (* In:  vision service alive counter *)
+    ServiceOk        : BOOL;        (* Out: vision heartbeat within timeout *)
+    LastDecision     : INT;         (* Out: 0 none, 1 OK, 2 NOK *)
+    OkCount          : DINT;        (* Out: parts classified OK *)
+    NokCount         : DINT;        (* Out: parts classified NOK *)
+    QueueCount       : INT;         (* Out: parts between camera and robot *)
+    MissingResults   : DINT;        (* Out: parts that passed the camera without a result *)
+END_STRUCT
+END_TYPE
+</xhtml>
+            </InterfaceAsPlainText>
+          </data>
+        </addData>
+        <documentation>
+          <xhtml xmlns="http://www.w3.org/1999/xhtml"> Vision result handshake: the bridge writes ResultClass and ResultConfidence,
+   then increments ResultId. One new ResultId = one inspected part. </xhtml>
+        </documentation>
+      </dataType>
+    </dataTypes>
+    <pous>
+      <pou name="FB_AlarmManager" pouType="functionBlock">
+        <interface>
+          <inputVars>
+            <variable name="i_Conditions">
+              <type>
+                <array>
+                  <dimension lower="1" upper="6" />
+                  <baseType>
+                    <BOOL />
+                  </baseType>
+                </array>
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> 1..c_ALARM_COUNT </xhtml>
+              </documentation>
+            </variable>
+            <variable name="i_Reset">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_AlarmManager - latched, acknowledgeable, prioritised alarms
+   ---------------------------------------------------------------------
+   Per alarm:
+   * the cause (i_Conditions[i]) latches the alarm,
+   * a new occurrence needs a new acknowledgement,
+   * Reset acknowledges all latched alarms,
+   * an alarm clears when it is acknowledged AND its cause is gone.
+   So an alarm whose cause is still present stays visible after Reset.
+   Priorities come from c_ALARM_PRIORITY (1 = highest).
+   ===================================================================== *)
+FUNCTION_BLOCK FB_AlarmManager
+VAR_INPUT
+    i_Conditions    : ARRAY[1..6] OF BOOL;      (* 1..c_ALARM_COUNT *)
+    i_Reset         : BOOL;
+END_VAR
+VAR_IN_OUT
+    io_Alarms       : ARRAY[1..6] OF ST_Alarm;  (* usually Cell.Alarms *)
+END_VAR
+VAR_OUTPUT
+    o_AnyLatched    : BOOL;
+    o_LatchedCount  : INT;
+    o_UnackedCount  : INT;
+    o_HighestPriority : INT;        (* 0 = none *)
+END_VAR
+VAR_TEMP
+    v_i             : INT;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inputVars>
+          <inOutVars>
+            <variable name="io_Alarms">
+              <type>
+                <array>
+                  <dimension lower="1" upper="6" />
+                  <baseType>
+                    <derived name="ST_Alarm" />
+                  </baseType>
+                </array>
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> usually Cell.Alarms </xhtml>
+              </documentation>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_AlarmManager - latched, acknowledgeable, prioritised alarms
+   ---------------------------------------------------------------------
+   Per alarm:
+   * the cause (i_Conditions[i]) latches the alarm,
+   * a new occurrence needs a new acknowledgement,
+   * Reset acknowledges all latched alarms,
+   * an alarm clears when it is acknowledged AND its cause is gone.
+   So an alarm whose cause is still present stays visible after Reset.
+   Priorities come from c_ALARM_PRIORITY (1 = highest).
+   ===================================================================== *)
+FUNCTION_BLOCK FB_AlarmManager
+VAR_INPUT
+    i_Conditions    : ARRAY[1..6] OF BOOL;      (* 1..c_ALARM_COUNT *)
+    i_Reset         : BOOL;
+END_VAR
+VAR_IN_OUT
+    io_Alarms       : ARRAY[1..6] OF ST_Alarm;  (* usually Cell.Alarms *)
+END_VAR
+VAR_OUTPUT
+    o_AnyLatched    : BOOL;
+    o_LatchedCount  : INT;
+    o_UnackedCount  : INT;
+    o_HighestPriority : INT;        (* 0 = none *)
+END_VAR
+VAR_TEMP
+    v_i             : INT;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inOutVars>
+          <outputVars>
+            <variable name="o_AnyLatched">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="o_LatchedCount">
+              <type>
+                <INT />
+              </type>
+            </variable>
+            <variable name="o_UnackedCount">
+              <type>
+                <INT />
+              </type>
+            </variable>
+            <variable name="o_HighestPriority">
+              <type>
+                <INT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> 0 = none </xhtml>
+              </documentation>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_AlarmManager - latched, acknowledgeable, prioritised alarms
+   ---------------------------------------------------------------------
+   Per alarm:
+   * the cause (i_Conditions[i]) latches the alarm,
+   * a new occurrence needs a new acknowledgement,
+   * Reset acknowledges all latched alarms,
+   * an alarm clears when it is acknowledged AND its cause is gone.
+   So an alarm whose cause is still present stays visible after Reset.
+   Priorities come from c_ALARM_PRIORITY (1 = highest).
+   ===================================================================== *)
+FUNCTION_BLOCK FB_AlarmManager
+VAR_INPUT
+    i_Conditions    : ARRAY[1..6] OF BOOL;      (* 1..c_ALARM_COUNT *)
+    i_Reset         : BOOL;
+END_VAR
+VAR_IN_OUT
+    io_Alarms       : ARRAY[1..6] OF ST_Alarm;  (* usually Cell.Alarms *)
+END_VAR
+VAR_OUTPUT
+    o_AnyLatched    : BOOL;
+    o_LatchedCount  : INT;
+    o_UnackedCount  : INT;
+    o_HighestPriority : INT;        (* 0 = none *)
+END_VAR
+VAR_TEMP
+    v_i             : INT;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </outputVars>
+          <tempVars>
+            <variable name="v_i">
+              <type>
+                <INT />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_AlarmManager - latched, acknowledgeable, prioritised alarms
+   ---------------------------------------------------------------------
+   Per alarm:
+   * the cause (i_Conditions[i]) latches the alarm,
+   * a new occurrence needs a new acknowledgement,
+   * Reset acknowledges all latched alarms,
+   * an alarm clears when it is acknowledged AND its cause is gone.
+   So an alarm whose cause is still present stays visible after Reset.
+   Priorities come from c_ALARM_PRIORITY (1 = highest).
+   ===================================================================== *)
+FUNCTION_BLOCK FB_AlarmManager
+VAR_INPUT
+    i_Conditions    : ARRAY[1..6] OF BOOL;      (* 1..c_ALARM_COUNT *)
+    i_Reset         : BOOL;
+END_VAR
+VAR_IN_OUT
+    io_Alarms       : ARRAY[1..6] OF ST_Alarm;  (* usually Cell.Alarms *)
+END_VAR
+VAR_OUTPUT
+    o_AnyLatched    : BOOL;
+    o_LatchedCount  : INT;
+    o_UnackedCount  : INT;
+    o_HighestPriority : INT;        (* 0 = none *)
+END_VAR
+VAR_TEMP
+    v_i             : INT;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </tempVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> =====================================================================
+   FB_AlarmManager - latched, acknowledgeable, prioritised alarms
+   ---------------------------------------------------------------------
+   Per alarm:
+   * the cause (i_Conditions[i]) latches the alarm,
+   * a new occurrence needs a new acknowledgement,
+   * Reset acknowledges all latched alarms,
+   * an alarm clears when it is acknowledged AND its cause is gone.
+   So an alarm whose cause is still present stays visible after Reset.
+   Priorities come from c_ALARM_PRIORITY (1 = highest).
+   ===================================================================== </xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">o_LatchedCount := 0;
+o_UnackedCount := 0;
+o_HighestPriority := 0;
+
+FOR v_i := 1 TO c_ALARM_COUNT DO
+    io_Alarms[v_i].Code := v_i;
+    io_Alarms[v_i].Priority := c_ALARM_PRIORITY[v_i];
+
+    IF i_Conditions[v_i] AND NOT io_Alarms[v_i].Condition THEN
+        io_Alarms[v_i].Acked := FALSE;          (* new occurrence *)
+    END_IF
+    io_Alarms[v_i].Condition := i_Conditions[v_i];
+
+    IF io_Alarms[v_i].Condition THEN
+        io_Alarms[v_i].Latched := TRUE;
+    END_IF
+    IF i_Reset AND io_Alarms[v_i].Latched THEN
+        io_Alarms[v_i].Acked := TRUE;
+    END_IF
+    IF io_Alarms[v_i].Latched AND io_Alarms[v_i].Acked AND NOT io_Alarms[v_i].Condition THEN
+        io_Alarms[v_i].Latched := FALSE;
+        io_Alarms[v_i].Acked := FALSE;
+    END_IF
+
+    IF io_Alarms[v_i].Latched THEN
+        o_LatchedCount := o_LatchedCount + 1;
+        IF NOT io_Alarms[v_i].Acked THEN
+            o_UnackedCount := o_UnackedCount + 1;
+        END_IF
+        IF o_HighestPriority = 0 OR io_Alarms[v_i].Priority &lt; o_HighestPriority THEN
+            o_HighestPriority := io_Alarms[v_i].Priority;
+        END_IF
+    END_IF
+END_FOR
+
+o_AnyLatched := (o_LatchedCount &gt; 0);
+</xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_AlarmManager - latched, acknowledgeable, prioritised alarms
+   ---------------------------------------------------------------------
+   Per alarm:
+   * the cause (i_Conditions[i]) latches the alarm,
+   * a new occurrence needs a new acknowledgement,
+   * Reset acknowledges all latched alarms,
+   * an alarm clears when it is acknowledged AND its cause is gone.
+   So an alarm whose cause is still present stays visible after Reset.
+   Priorities come from c_ALARM_PRIORITY (1 = highest).
+   ===================================================================== *)
+FUNCTION_BLOCK FB_AlarmManager
+VAR_INPUT
+    i_Conditions    : ARRAY[1..6] OF BOOL;      (* 1..c_ALARM_COUNT *)
+    i_Reset         : BOOL;
+END_VAR
+VAR_IN_OUT
+    io_Alarms       : ARRAY[1..6] OF ST_Alarm;  (* usually Cell.Alarms *)
+END_VAR
+VAR_OUTPUT
+    o_AnyLatched    : BOOL;
+    o_LatchedCount  : INT;
+    o_UnackedCount  : INT;
+    o_HighestPriority : INT;        (* 0 = none *)
+END_VAR
+VAR_TEMP
+    v_i             : INT;
+END_VAR</xhtml>
+            </InterfaceAsPlainText>
+          </data>
+        </addData>
+      </pou>
+      <pou name="FB_CellStateMachine" pouType="functionBlock">
+        <interface>
+          <inputVars>
+            <variable name="i_Start">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> pulse </xhtml>
+              </documentation>
+            </variable>
+            <variable name="i_Stop">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> pulse </xhtml>
+              </documentation>
+            </variable>
+            <variable name="i_Reset">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> pulse </xhtml>
+              </documentation>
+            </variable>
+            <variable name="i_ManualMode">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="i_EStopOk">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="i_AlarmLatched">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="i_StartPermissive">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> comm, vision and LiDAR ready </xhtml>
+              </documentation>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_CellStateMachine - operating states of the cell
+   ---------------------------------------------------------------------
+   Idle    --Start (ready)--&gt;  Running   --Stop--&gt;  Paused
+   Paused  --Start (ready)--&gt;  Running   --Reset--&gt; Idle
+   Idle/Paused --ManualMode--&gt; Manual    --ManualMode off--&gt; Idle
+   any     --latched alarm--&gt;  Fault     --Reset (all alarms cleared)--&gt; Idle
+   any     --E-Stop-------&gt;    EStop     --Reset (E-Stop released, alarms cleared)--&gt; Idle
+   Fault and EStop always end in Idle: a new Start is required, the cell
+   never restarts by itself. diagram: docs/state_diagram.md
+   ===================================================================== *)
+FUNCTION_BLOCK FB_CellStateMachine
+VAR_INPUT
+    i_Start         : BOOL;         (* pulse *)
+    i_Stop          : BOOL;         (* pulse *)
+    i_Reset         : BOOL;         (* pulse *)
+    i_ManualMode    : BOOL;
+    i_EStopOk       : BOOL;
+    i_AlarmLatched  : BOOL;
+    i_StartPermissive : BOOL;       (* comm, vision and LiDAR ready *)
+END_VAR
+VAR_OUTPUT
+    o_State         : INT;
+    o_StateText     : STRING(20);
+    o_ReadyToStart  : BOOL;
+END_VAR
+VAR
+    s_State         : INT := c_STATE_IDLE;
+END_VAR
+VAR_TEMP
+    v_Ready         : BOOL;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inputVars>
+          <outputVars>
+            <variable name="o_State">
+              <type>
+                <INT />
+              </type>
+            </variable>
+            <variable name="o_StateText">
+              <type>
+                <string length="20" />
+              </type>
+            </variable>
+            <variable name="o_ReadyToStart">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_CellStateMachine - operating states of the cell
+   ---------------------------------------------------------------------
+   Idle    --Start (ready)--&gt;  Running   --Stop--&gt;  Paused
+   Paused  --Start (ready)--&gt;  Running   --Reset--&gt; Idle
+   Idle/Paused --ManualMode--&gt; Manual    --ManualMode off--&gt; Idle
+   any     --latched alarm--&gt;  Fault     --Reset (all alarms cleared)--&gt; Idle
+   any     --E-Stop-------&gt;    EStop     --Reset (E-Stop released, alarms cleared)--&gt; Idle
+   Fault and EStop always end in Idle: a new Start is required, the cell
+   never restarts by itself. diagram: docs/state_diagram.md
+   ===================================================================== *)
+FUNCTION_BLOCK FB_CellStateMachine
+VAR_INPUT
+    i_Start         : BOOL;         (* pulse *)
+    i_Stop          : BOOL;         (* pulse *)
+    i_Reset         : BOOL;         (* pulse *)
+    i_ManualMode    : BOOL;
+    i_EStopOk       : BOOL;
+    i_AlarmLatched  : BOOL;
+    i_StartPermissive : BOOL;       (* comm, vision and LiDAR ready *)
+END_VAR
+VAR_OUTPUT
+    o_State         : INT;
+    o_StateText     : STRING(20);
+    o_ReadyToStart  : BOOL;
+END_VAR
+VAR
+    s_State         : INT := c_STATE_IDLE;
+END_VAR
+VAR_TEMP
+    v_Ready         : BOOL;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </outputVars>
+          <localVars>
+            <variable name="s_State">
+              <type>
+                <INT />
+              </type>
+              <initialValue>
+                <simpleValue value="c_STATE_IDLE" />
+              </initialValue>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_CellStateMachine - operating states of the cell
+   ---------------------------------------------------------------------
+   Idle    --Start (ready)--&gt;  Running   --Stop--&gt;  Paused
+   Paused  --Start (ready)--&gt;  Running   --Reset--&gt; Idle
+   Idle/Paused --ManualMode--&gt; Manual    --ManualMode off--&gt; Idle
+   any     --latched alarm--&gt;  Fault     --Reset (all alarms cleared)--&gt; Idle
+   any     --E-Stop-------&gt;    EStop     --Reset (E-Stop released, alarms cleared)--&gt; Idle
+   Fault and EStop always end in Idle: a new Start is required, the cell
+   never restarts by itself. diagram: docs/state_diagram.md
+   ===================================================================== *)
+FUNCTION_BLOCK FB_CellStateMachine
+VAR_INPUT
+    i_Start         : BOOL;         (* pulse *)
+    i_Stop          : BOOL;         (* pulse *)
+    i_Reset         : BOOL;         (* pulse *)
+    i_ManualMode    : BOOL;
+    i_EStopOk       : BOOL;
+    i_AlarmLatched  : BOOL;
+    i_StartPermissive : BOOL;       (* comm, vision and LiDAR ready *)
+END_VAR
+VAR_OUTPUT
+    o_State         : INT;
+    o_StateText     : STRING(20);
+    o_ReadyToStart  : BOOL;
+END_VAR
+VAR
+    s_State         : INT := c_STATE_IDLE;
+END_VAR
+VAR_TEMP
+    v_Ready         : BOOL;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </localVars>
+          <tempVars>
+            <variable name="v_Ready">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_CellStateMachine - operating states of the cell
+   ---------------------------------------------------------------------
+   Idle    --Start (ready)--&gt;  Running   --Stop--&gt;  Paused
+   Paused  --Start (ready)--&gt;  Running   --Reset--&gt; Idle
+   Idle/Paused --ManualMode--&gt; Manual    --ManualMode off--&gt; Idle
+   any     --latched alarm--&gt;  Fault     --Reset (all alarms cleared)--&gt; Idle
+   any     --E-Stop-------&gt;    EStop     --Reset (E-Stop released, alarms cleared)--&gt; Idle
+   Fault and EStop always end in Idle: a new Start is required, the cell
+   never restarts by itself. diagram: docs/state_diagram.md
+   ===================================================================== *)
+FUNCTION_BLOCK FB_CellStateMachine
+VAR_INPUT
+    i_Start         : BOOL;         (* pulse *)
+    i_Stop          : BOOL;         (* pulse *)
+    i_Reset         : BOOL;         (* pulse *)
+    i_ManualMode    : BOOL;
+    i_EStopOk       : BOOL;
+    i_AlarmLatched  : BOOL;
+    i_StartPermissive : BOOL;       (* comm, vision and LiDAR ready *)
+END_VAR
+VAR_OUTPUT
+    o_State         : INT;
+    o_StateText     : STRING(20);
+    o_ReadyToStart  : BOOL;
+END_VAR
+VAR
+    s_State         : INT := c_STATE_IDLE;
+END_VAR
+VAR_TEMP
+    v_Ready         : BOOL;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </tempVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> =====================================================================
+   FB_CellStateMachine - operating states of the cell
+   ---------------------------------------------------------------------
+   Idle    --Start (ready)--&gt;  Running   --Stop--&gt;  Paused
+   Paused  --Start (ready)--&gt;  Running   --Reset--&gt; Idle
+   Idle/Paused --ManualMode--&gt; Manual    --ManualMode off--&gt; Idle
+   any     --latched alarm--&gt;  Fault     --Reset (all alarms cleared)--&gt; Idle
+   any     --E-Stop-------&gt;    EStop     --Reset (E-Stop released, alarms cleared)--&gt; Idle
+   Fault and EStop always end in Idle: a new Start is required, the cell
+   never restarts by itself. diagram: docs/state_diagram.md
+   ===================================================================== </xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">v_Ready := i_StartPermissive AND i_EStopOk AND NOT i_AlarmLatched;
+
+(* Highest precedence: E-Stop, then faults *)
+IF NOT i_EStopOk THEN
+    s_State := c_STATE_ESTOP;
+ELSIF i_AlarmLatched AND s_State &lt;&gt; c_STATE_ESTOP THEN
+    s_State := c_STATE_FAULT;
+END_IF
+
+CASE s_State OF
+    c_STATE_IDLE:
+        IF i_ManualMode THEN
+            s_State := c_STATE_MANUAL;
+        ELSIF i_Start AND v_Ready THEN
+            s_State := c_STATE_RUNNING;
+        END_IF
+
+    c_STATE_RUNNING:
+        IF i_Stop THEN
+            s_State := c_STATE_PAUSED;
+        END_IF
+
+    c_STATE_PAUSED:
+        IF i_ManualMode THEN
+            s_State := c_STATE_MANUAL;
+        ELSIF i_Start AND v_Ready THEN
+            s_State := c_STATE_RUNNING;
+        ELSIF i_Reset THEN
+            s_State := c_STATE_IDLE;
+        END_IF
+
+    c_STATE_MANUAL:
+        IF NOT i_ManualMode THEN
+            s_State := c_STATE_IDLE;
+        END_IF
+
+    c_STATE_FAULT:
+        IF i_Reset AND NOT i_AlarmLatched THEN
+            s_State := c_STATE_IDLE;
+        END_IF
+
+    c_STATE_ESTOP:
+        IF i_Reset AND i_EStopOk AND NOT i_AlarmLatched THEN
+            s_State := c_STATE_IDLE;
+        END_IF
+END_CASE
+
+o_State := s_State;
+o_ReadyToStart := v_Ready AND NOT i_ManualMode
+                  AND (s_State = c_STATE_IDLE OR s_State = c_STATE_PAUSED);
+
+CASE s_State OF
+    c_STATE_IDLE:    o_StateText := 'Idle';
+    c_STATE_RUNNING: o_StateText := 'Running';
+    c_STATE_PAUSED:  o_StateText := 'Paused';
+    c_STATE_FAULT:   o_StateText := 'Fault';
+    c_STATE_MANUAL:  o_StateText := 'Manual';
+    c_STATE_ESTOP:   o_StateText := 'EStop';
+ELSE
+    o_StateText := 'Unknown';
+END_CASE
+</xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_CellStateMachine - operating states of the cell
+   ---------------------------------------------------------------------
+   Idle    --Start (ready)--&gt;  Running   --Stop--&gt;  Paused
+   Paused  --Start (ready)--&gt;  Running   --Reset--&gt; Idle
+   Idle/Paused --ManualMode--&gt; Manual    --ManualMode off--&gt; Idle
+   any     --latched alarm--&gt;  Fault     --Reset (all alarms cleared)--&gt; Idle
+   any     --E-Stop-------&gt;    EStop     --Reset (E-Stop released, alarms cleared)--&gt; Idle
+   Fault and EStop always end in Idle: a new Start is required, the cell
+   never restarts by itself. diagram: docs/state_diagram.md
+   ===================================================================== *)
+FUNCTION_BLOCK FB_CellStateMachine
+VAR_INPUT
+    i_Start         : BOOL;         (* pulse *)
+    i_Stop          : BOOL;         (* pulse *)
+    i_Reset         : BOOL;         (* pulse *)
+    i_ManualMode    : BOOL;
+    i_EStopOk       : BOOL;
+    i_AlarmLatched  : BOOL;
+    i_StartPermissive : BOOL;       (* comm, vision and LiDAR ready *)
+END_VAR
+VAR_OUTPUT
+    o_State         : INT;
+    o_StateText     : STRING(20);
+    o_ReadyToStart  : BOOL;
+END_VAR
+VAR
+    s_State         : INT := c_STATE_IDLE;
+END_VAR
+VAR_TEMP
+    v_Ready         : BOOL;
+END_VAR</xhtml>
+            </InterfaceAsPlainText>
+          </data>
+        </addData>
+      </pou>
+      <pou name="FB_CommWatchdog" pouType="functionBlock">
+        <interface>
+          <inputVars>
+            <variable name="i_Counter">
+              <type>
+                <DINT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> heartbeat counter of the partner </xhtml>
+              </documentation>
+            </variable>
+            <variable name="i_Timeout">
+              <type>
+                <TIME />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_CommWatchdog - heartbeat supervision
+   ---------------------------------------------------------------------
+   The partner (OPC UA bridge, vision service) increments a counter.
+   If the counter does not change for i_Timeout, o_Ok goes FALSE.
+   o_Ok is FALSE until the first change is seen (fail-safe at start-up).
+   ===================================================================== *)
+FUNCTION_BLOCK FB_CommWatchdog
+VAR_INPUT
+    i_Counter       : DINT;         (* heartbeat counter of the partner *)
+    i_Timeout       : TIME;
+END_VAR
+VAR_OUTPUT
+    o_Ok            : BOOL;
+END_VAR
+VAR
+    s_LastCounter   : DINT;
+    s_SeenOnce      : BOOL;
+    s_Timer         : TON;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inputVars>
+          <outputVars>
+            <variable name="o_Ok">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_CommWatchdog - heartbeat supervision
+   ---------------------------------------------------------------------
+   The partner (OPC UA bridge, vision service) increments a counter.
+   If the counter does not change for i_Timeout, o_Ok goes FALSE.
+   o_Ok is FALSE until the first change is seen (fail-safe at start-up).
+   ===================================================================== *)
+FUNCTION_BLOCK FB_CommWatchdog
+VAR_INPUT
+    i_Counter       : DINT;         (* heartbeat counter of the partner *)
+    i_Timeout       : TIME;
+END_VAR
+VAR_OUTPUT
+    o_Ok            : BOOL;
+END_VAR
+VAR
+    s_LastCounter   : DINT;
+    s_SeenOnce      : BOOL;
+    s_Timer         : TON;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </outputVars>
+          <localVars>
+            <variable name="s_LastCounter">
+              <type>
+                <DINT />
+              </type>
+            </variable>
+            <variable name="s_SeenOnce">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="s_Timer">
+              <type>
+                <derived name="TON" />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_CommWatchdog - heartbeat supervision
+   ---------------------------------------------------------------------
+   The partner (OPC UA bridge, vision service) increments a counter.
+   If the counter does not change for i_Timeout, o_Ok goes FALSE.
+   o_Ok is FALSE until the first change is seen (fail-safe at start-up).
+   ===================================================================== *)
+FUNCTION_BLOCK FB_CommWatchdog
+VAR_INPUT
+    i_Counter       : DINT;         (* heartbeat counter of the partner *)
+    i_Timeout       : TIME;
+END_VAR
+VAR_OUTPUT
+    o_Ok            : BOOL;
+END_VAR
+VAR
+    s_LastCounter   : DINT;
+    s_SeenOnce      : BOOL;
+    s_Timer         : TON;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </localVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> =====================================================================
+   FB_CommWatchdog - heartbeat supervision
+   ---------------------------------------------------------------------
+   The partner (OPC UA bridge, vision service) increments a counter.
+   If the counter does not change for i_Timeout, o_Ok goes FALSE.
+   o_Ok is FALSE until the first change is seen (fail-safe at start-up).
+   ===================================================================== </xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">IF i_Counter &lt;&gt; s_LastCounter THEN
+    s_LastCounter := i_Counter;
+    s_SeenOnce := TRUE;
+    s_Timer(IN := FALSE);           (* restart the timeout *)
+END_IF
+
+s_Timer(IN := TRUE, PT := i_Timeout);
+o_Ok := s_SeenOnce AND NOT s_Timer.Q;
+</xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_CommWatchdog - heartbeat supervision
+   ---------------------------------------------------------------------
+   The partner (OPC UA bridge, vision service) increments a counter.
+   If the counter does not change for i_Timeout, o_Ok goes FALSE.
+   o_Ok is FALSE until the first change is seen (fail-safe at start-up).
+   ===================================================================== *)
+FUNCTION_BLOCK FB_CommWatchdog
+VAR_INPUT
+    i_Counter       : DINT;         (* heartbeat counter of the partner *)
+    i_Timeout       : TIME;
+END_VAR
+VAR_OUTPUT
+    o_Ok            : BOOL;
+END_VAR
+VAR
+    s_LastCounter   : DINT;
+    s_SeenOnce      : BOOL;
+    s_Timer         : TON;
+END_VAR</xhtml>
+            </InterfaceAsPlainText>
+          </data>
+        </addData>
+      </pou>
+      <pou name="FB_Conveyor" pouType="functionBlock">
+        <interface>
+          <inputVars>
+            <variable name="i_AutoRun">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> state Running </xhtml>
+              </documentation>
+            </variable>
+            <variable name="i_HoldForPick">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> NOK part at the pick position / robot active </xhtml>
+              </documentation>
+            </variable>
+            <variable name="i_Jog">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Manual jog </xhtml>
+              </documentation>
+            </variable>
+            <variable name="i_SpeedFactor">
+              <type>
+                <REAL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> from FB_LidarSafety </xhtml>
+              </documentation>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_Conveyor - belt run command and speed
+   ---------------------------------------------------------------------
+   Automatic: runs while i_AutoRun and no part is held for a pick.
+   Manual:    runs while i_Jog at c_MANUAL_SPEED_FACTOR.
+   The safety speed factor (1.0 / 0.3 / 0.0) always limits the speed;
+   0.0 stops the belt in every mode.
+   ===================================================================== *)
+FUNCTION_BLOCK FB_Conveyor
+VAR_INPUT
+    i_AutoRun       : BOOL;         (* state Running *)
+    i_HoldForPick   : BOOL;         (* NOK part at the pick position / robot active *)
+    i_Jog           : BOOL;         (* Manual jog *)
+    i_SpeedFactor   : REAL;         (* from FB_LidarSafety *)
+END_VAR
+VAR_OUTPUT
+    o_Run           : BOOL;
+    o_SpeedPercent  : REAL;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inputVars>
+          <outputVars>
+            <variable name="o_Run">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="o_SpeedPercent">
+              <type>
+                <REAL />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_Conveyor - belt run command and speed
+   ---------------------------------------------------------------------
+   Automatic: runs while i_AutoRun and no part is held for a pick.
+   Manual:    runs while i_Jog at c_MANUAL_SPEED_FACTOR.
+   The safety speed factor (1.0 / 0.3 / 0.0) always limits the speed;
+   0.0 stops the belt in every mode.
+   ===================================================================== *)
+FUNCTION_BLOCK FB_Conveyor
+VAR_INPUT
+    i_AutoRun       : BOOL;         (* state Running *)
+    i_HoldForPick   : BOOL;         (* NOK part at the pick position / robot active *)
+    i_Jog           : BOOL;         (* Manual jog *)
+    i_SpeedFactor   : REAL;         (* from FB_LidarSafety *)
+END_VAR
+VAR_OUTPUT
+    o_Run           : BOOL;
+    o_SpeedPercent  : REAL;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </outputVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> =====================================================================
+   FB_Conveyor - belt run command and speed
+   ---------------------------------------------------------------------
+   Automatic: runs while i_AutoRun and no part is held for a pick.
+   Manual:    runs while i_Jog at c_MANUAL_SPEED_FACTOR.
+   The safety speed factor (1.0 / 0.3 / 0.0) always limits the speed;
+   0.0 stops the belt in every mode.
+   ===================================================================== </xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">IF i_SpeedFactor &lt;= 0.0 THEN
+    o_Run := FALSE;
+ELSIF i_AutoRun THEN
+    o_Run := NOT i_HoldForPick;
+ELSE
+    o_Run := i_Jog AND NOT i_HoldForPick;
+END_IF
+
+IF NOT o_Run THEN
+    o_SpeedPercent := 0.0;
+ELSIF i_AutoRun THEN
+    o_SpeedPercent := 100.0 * i_SpeedFactor;
+ELSE
+    o_SpeedPercent := 100.0 * MIN(c_MANUAL_SPEED_FACTOR, i_SpeedFactor);
+END_IF
+</xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_Conveyor - belt run command and speed
+   ---------------------------------------------------------------------
+   Automatic: runs while i_AutoRun and no part is held for a pick.
+   Manual:    runs while i_Jog at c_MANUAL_SPEED_FACTOR.
+   The safety speed factor (1.0 / 0.3 / 0.0) always limits the speed;
+   0.0 stops the belt in every mode.
+   ===================================================================== *)
+FUNCTION_BLOCK FB_Conveyor
+VAR_INPUT
+    i_AutoRun       : BOOL;         (* state Running *)
+    i_HoldForPick   : BOOL;         (* NOK part at the pick position / robot active *)
+    i_Jog           : BOOL;         (* Manual jog *)
+    i_SpeedFactor   : REAL;         (* from FB_LidarSafety *)
+END_VAR
+VAR_OUTPUT
+    o_Run           : BOOL;
+    o_SpeedPercent  : REAL;
+END_VAR</xhtml>
+            </InterfaceAsPlainText>
+          </data>
+        </addData>
+      </pou>
+      <pou name="FB_LidarSafety" pouType="functionBlock">
+        <interface>
+          <inputVars>
+            <variable name="i_WarnFieldFree">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="i_ProtFieldFree">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="i_LidarOk">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="i_InputsValid">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> bridge heartbeat ok </xhtml>
+              </documentation>
+            </variable>
+            <variable name="i_Reset">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Reset pulse </xhtml>
+              </documentation>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_LidarSafety - speed limitation and protective stop from the LiDAR
+   ---------------------------------------------------------------------
+   * Warning field occupied   -&gt; speed factor c_WARN_SPEED_FACTOR (0.3)
+   * Protective field occupied or scanner fault -&gt; protective stop
+     (speed factor 0.0), LATCHED: it is only released by i_Reset while
+     the field is free. Restart then still needs Start (state machine).
+   * i_InputsValid = FALSE (bridge lost) -&gt; fields are treated as
+     occupied: no motion on stale data.
+   Note: in a real cell this is done by a safety PLC / the scanner's
+   OSSD outputs (PL d). Here it is modelled in the standard PLC.
+   ===================================================================== *)
+FUNCTION_BLOCK FB_LidarSafety
+VAR_INPUT
+    i_WarnFieldFree : BOOL;
+    i_ProtFieldFree : BOOL;
+    i_LidarOk       : BOOL;
+    i_InputsValid   : BOOL;         (* bridge heartbeat ok *)
+    i_Reset         : BOOL;         (* Reset pulse *)
+END_VAR
+VAR_OUTPUT
+    o_SpeedFactor   : REAL;
+    o_ProtectiveStop: BOOL;         (* latched *)
+    o_DangerPresent : BOOL;         (* person in the protective field now *)
+    o_LidarFault    : BOOL;
+    o_Zone          : INT;          (* c_ZONE_* *)
+END_VAR
+VAR
+    s_StopLatched   : BOOL;
+END_VAR
+VAR_TEMP
+    v_Warn          : BOOL;
+    v_Danger        : BOOL;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inputVars>
+          <outputVars>
+            <variable name="o_SpeedFactor">
+              <type>
+                <REAL />
+              </type>
+            </variable>
+            <variable name="o_ProtectiveStop">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> latched </xhtml>
+              </documentation>
+            </variable>
+            <variable name="o_DangerPresent">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> person in the protective field now </xhtml>
+              </documentation>
+            </variable>
+            <variable name="o_LidarFault">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="o_Zone">
+              <type>
+                <INT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> c_ZONE_* </xhtml>
+              </documentation>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_LidarSafety - speed limitation and protective stop from the LiDAR
+   ---------------------------------------------------------------------
+   * Warning field occupied   -&gt; speed factor c_WARN_SPEED_FACTOR (0.3)
+   * Protective field occupied or scanner fault -&gt; protective stop
+     (speed factor 0.0), LATCHED: it is only released by i_Reset while
+     the field is free. Restart then still needs Start (state machine).
+   * i_InputsValid = FALSE (bridge lost) -&gt; fields are treated as
+     occupied: no motion on stale data.
+   Note: in a real cell this is done by a safety PLC / the scanner's
+   OSSD outputs (PL d). Here it is modelled in the standard PLC.
+   ===================================================================== *)
+FUNCTION_BLOCK FB_LidarSafety
+VAR_INPUT
+    i_WarnFieldFree : BOOL;
+    i_ProtFieldFree : BOOL;
+    i_LidarOk       : BOOL;
+    i_InputsValid   : BOOL;         (* bridge heartbeat ok *)
+    i_Reset         : BOOL;         (* Reset pulse *)
+END_VAR
+VAR_OUTPUT
+    o_SpeedFactor   : REAL;
+    o_ProtectiveStop: BOOL;         (* latched *)
+    o_DangerPresent : BOOL;         (* person in the protective field now *)
+    o_LidarFault    : BOOL;
+    o_Zone          : INT;          (* c_ZONE_* *)
+END_VAR
+VAR
+    s_StopLatched   : BOOL;
+END_VAR
+VAR_TEMP
+    v_Warn          : BOOL;
+    v_Danger        : BOOL;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </outputVars>
+          <localVars>
+            <variable name="s_StopLatched">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_LidarSafety - speed limitation and protective stop from the LiDAR
+   ---------------------------------------------------------------------
+   * Warning field occupied   -&gt; speed factor c_WARN_SPEED_FACTOR (0.3)
+   * Protective field occupied or scanner fault -&gt; protective stop
+     (speed factor 0.0), LATCHED: it is only released by i_Reset while
+     the field is free. Restart then still needs Start (state machine).
+   * i_InputsValid = FALSE (bridge lost) -&gt; fields are treated as
+     occupied: no motion on stale data.
+   Note: in a real cell this is done by a safety PLC / the scanner's
+   OSSD outputs (PL d). Here it is modelled in the standard PLC.
+   ===================================================================== *)
+FUNCTION_BLOCK FB_LidarSafety
+VAR_INPUT
+    i_WarnFieldFree : BOOL;
+    i_ProtFieldFree : BOOL;
+    i_LidarOk       : BOOL;
+    i_InputsValid   : BOOL;         (* bridge heartbeat ok *)
+    i_Reset         : BOOL;         (* Reset pulse *)
+END_VAR
+VAR_OUTPUT
+    o_SpeedFactor   : REAL;
+    o_ProtectiveStop: BOOL;         (* latched *)
+    o_DangerPresent : BOOL;         (* person in the protective field now *)
+    o_LidarFault    : BOOL;
+    o_Zone          : INT;          (* c_ZONE_* *)
+END_VAR
+VAR
+    s_StopLatched   : BOOL;
+END_VAR
+VAR_TEMP
+    v_Warn          : BOOL;
+    v_Danger        : BOOL;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </localVars>
+          <tempVars>
+            <variable name="v_Warn">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="v_Danger">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_LidarSafety - speed limitation and protective stop from the LiDAR
+   ---------------------------------------------------------------------
+   * Warning field occupied   -&gt; speed factor c_WARN_SPEED_FACTOR (0.3)
+   * Protective field occupied or scanner fault -&gt; protective stop
+     (speed factor 0.0), LATCHED: it is only released by i_Reset while
+     the field is free. Restart then still needs Start (state machine).
+   * i_InputsValid = FALSE (bridge lost) -&gt; fields are treated as
+     occupied: no motion on stale data.
+   Note: in a real cell this is done by a safety PLC / the scanner's
+   OSSD outputs (PL d). Here it is modelled in the standard PLC.
+   ===================================================================== *)
+FUNCTION_BLOCK FB_LidarSafety
+VAR_INPUT
+    i_WarnFieldFree : BOOL;
+    i_ProtFieldFree : BOOL;
+    i_LidarOk       : BOOL;
+    i_InputsValid   : BOOL;         (* bridge heartbeat ok *)
+    i_Reset         : BOOL;         (* Reset pulse *)
+END_VAR
+VAR_OUTPUT
+    o_SpeedFactor   : REAL;
+    o_ProtectiveStop: BOOL;         (* latched *)
+    o_DangerPresent : BOOL;         (* person in the protective field now *)
+    o_LidarFault    : BOOL;
+    o_Zone          : INT;          (* c_ZONE_* *)
+END_VAR
+VAR
+    s_StopLatched   : BOOL;
+END_VAR
+VAR_TEMP
+    v_Warn          : BOOL;
+    v_Danger        : BOOL;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </tempVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> =====================================================================
+   FB_LidarSafety - speed limitation and protective stop from the LiDAR
+   ---------------------------------------------------------------------
+   * Warning field occupied   -&gt; speed factor c_WARN_SPEED_FACTOR (0.3)
+   * Protective field occupied or scanner fault -&gt; protective stop
+     (speed factor 0.0), LATCHED: it is only released by i_Reset while
+     the field is free. Restart then still needs Start (state machine).
+   * i_InputsValid = FALSE (bridge lost) -&gt; fields are treated as
+     occupied: no motion on stale data.
+   Note: in a real cell this is done by a safety PLC / the scanner's
+   OSSD outputs (PL d). Here it is modelled in the standard PLC.
+   ===================================================================== </xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">v_Warn := NOT (i_InputsValid AND i_WarnFieldFree);
+v_Danger := NOT (i_InputsValid AND i_ProtFieldFree);
+o_LidarFault := i_InputsValid AND NOT i_LidarOk;
+o_DangerPresent := i_InputsValid AND NOT i_ProtFieldFree;
+
+IF v_Danger OR o_LidarFault THEN
+    s_StopLatched := TRUE;
+ELSIF i_Reset THEN
+    s_StopLatched := FALSE;
+END_IF
+o_ProtectiveStop := s_StopLatched;
+
+IF s_StopLatched THEN
+    o_SpeedFactor := 0.0;
+ELSIF v_Warn THEN
+    o_SpeedFactor := c_WARN_SPEED_FACTOR;
+ELSE
+    o_SpeedFactor := 1.0;
+END_IF
+
+IF o_LidarFault THEN
+    o_Zone := c_ZONE_FAULT;
+ELSIF v_Danger THEN
+    o_Zone := c_ZONE_DANGER;
+ELSIF v_Warn THEN
+    o_Zone := c_ZONE_WARNING;
+ELSE
+    o_Zone := c_ZONE_CLEAR;
+END_IF
+</xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_LidarSafety - speed limitation and protective stop from the LiDAR
+   ---------------------------------------------------------------------
+   * Warning field occupied   -&gt; speed factor c_WARN_SPEED_FACTOR (0.3)
+   * Protective field occupied or scanner fault -&gt; protective stop
+     (speed factor 0.0), LATCHED: it is only released by i_Reset while
+     the field is free. Restart then still needs Start (state machine).
+   * i_InputsValid = FALSE (bridge lost) -&gt; fields are treated as
+     occupied: no motion on stale data.
+   Note: in a real cell this is done by a safety PLC / the scanner's
+   OSSD outputs (PL d). Here it is modelled in the standard PLC.
+   ===================================================================== *)
+FUNCTION_BLOCK FB_LidarSafety
+VAR_INPUT
+    i_WarnFieldFree : BOOL;
+    i_ProtFieldFree : BOOL;
+    i_LidarOk       : BOOL;
+    i_InputsValid   : BOOL;         (* bridge heartbeat ok *)
+    i_Reset         : BOOL;         (* Reset pulse *)
+END_VAR
+VAR_OUTPUT
+    o_SpeedFactor   : REAL;
+    o_ProtectiveStop: BOOL;         (* latched *)
+    o_DangerPresent : BOOL;         (* person in the protective field now *)
+    o_LidarFault    : BOOL;
+    o_Zone          : INT;          (* c_ZONE_* *)
+END_VAR
+VAR
+    s_StopLatched   : BOOL;
+END_VAR
+VAR_TEMP
+    v_Warn          : BOOL;
+    v_Danger        : BOOL;
+END_VAR</xhtml>
+            </InterfaceAsPlainText>
+          </data>
+        </addData>
+      </pou>
+      <pou name="FB_PartTracking" pouType="functionBlock">
+        <interface>
+          <inputVars>
+            <variable name="i_PeCamera">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> photo eye at the camera </xhtml>
+              </documentation>
+            </variable>
+            <variable name="i_PePick">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> photo eye at the pick position </xhtml>
+              </documentation>
+            </variable>
+            <variable name="i_ResultId">
+              <type>
+                <DINT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> incremented by the bridge per result </xhtml>
+              </documentation>
+            </variable>
+            <variable name="i_ResultIsNok">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> decision for the current result </xhtml>
+              </documentation>
+            </variable>
+            <variable name="i_PickDone">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> robot removed the NOK part </xhtml>
+              </documentation>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_PartTracking - FIFO of decisions between camera and robot
+   ---------------------------------------------------------------------
+   Parts keep their order on the belt, so a FIFO is enough:
+   * a new vision result (ResultId changed) pushes the part's decision,
+   * a part leaving the camera photo eye without any result pushes NOK
+     (fail-safe) and counts o_MissingResults,
+   * a part arriving at the pick photo eye pops the oldest decision;
+     NOK (or an empty queue = unknown part) sets o_NokAtPick,
+   * i_PickDone (robot finished) clears o_NokAtPick.
+   Only one result is accepted per part (between two camera edges).
+   ===================================================================== *)
+FUNCTION_BLOCK FB_PartTracking
+VAR_INPUT
+    i_PeCamera      : BOOL;         (* photo eye at the camera *)
+    i_PePick        : BOOL;         (* photo eye at the pick position *)
+    i_ResultId      : DINT;         (* incremented by the bridge per result *)
+    i_ResultIsNok   : BOOL;         (* decision for the current result *)
+    i_PickDone      : BOOL;         (* robot removed the NOK part *)
+END_VAR
+VAR_OUTPUT
+    o_NokAtPick     : BOOL;         (* NOK part waiting at the pick position *)
+    o_QueueCount    : INT;
+    o_OkCount       : DINT;
+    o_NokCount      : DINT;
+    o_MissingResults: DINT;
+    o_Overflow      : BOOL;         (* more parts than c_QUEUE_SIZE *)
+END_VAR
+VAR
+    s_Queue         : ARRAY[0..15] OF BOOL;     (* 0..c_QUEUE_SIZE-1, TRUE = NOK *)
+    s_Head          : INT;
+    s_Count         : INT;
+    s_LastResultId  : DINT;
+    s_ResultSeen    : BOOL;         (* result received for the part at the camera *)
+    s_CameraFall    : F_TRIG;
+    s_PickRise      : R_TRIG;
+END_VAR
+VAR_TEMP
+    v_Push          : BOOL;
+    v_PushNok       : BOOL;
+    v_PopNok        : BOOL;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inputVars>
+          <outputVars>
+            <variable name="o_NokAtPick">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> NOK part waiting at the pick position </xhtml>
+              </documentation>
+            </variable>
+            <variable name="o_QueueCount">
+              <type>
+                <INT />
+              </type>
+            </variable>
+            <variable name="o_OkCount">
+              <type>
+                <DINT />
+              </type>
+            </variable>
+            <variable name="o_NokCount">
+              <type>
+                <DINT />
+              </type>
+            </variable>
+            <variable name="o_MissingResults">
+              <type>
+                <DINT />
+              </type>
+            </variable>
+            <variable name="o_Overflow">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> more parts than c_QUEUE_SIZE </xhtml>
+              </documentation>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_PartTracking - FIFO of decisions between camera and robot
+   ---------------------------------------------------------------------
+   Parts keep their order on the belt, so a FIFO is enough:
+   * a new vision result (ResultId changed) pushes the part's decision,
+   * a part leaving the camera photo eye without any result pushes NOK
+     (fail-safe) and counts o_MissingResults,
+   * a part arriving at the pick photo eye pops the oldest decision;
+     NOK (or an empty queue = unknown part) sets o_NokAtPick,
+   * i_PickDone (robot finished) clears o_NokAtPick.
+   Only one result is accepted per part (between two camera edges).
+   ===================================================================== *)
+FUNCTION_BLOCK FB_PartTracking
+VAR_INPUT
+    i_PeCamera      : BOOL;         (* photo eye at the camera *)
+    i_PePick        : BOOL;         (* photo eye at the pick position *)
+    i_ResultId      : DINT;         (* incremented by the bridge per result *)
+    i_ResultIsNok   : BOOL;         (* decision for the current result *)
+    i_PickDone      : BOOL;         (* robot removed the NOK part *)
+END_VAR
+VAR_OUTPUT
+    o_NokAtPick     : BOOL;         (* NOK part waiting at the pick position *)
+    o_QueueCount    : INT;
+    o_OkCount       : DINT;
+    o_NokCount      : DINT;
+    o_MissingResults: DINT;
+    o_Overflow      : BOOL;         (* more parts than c_QUEUE_SIZE *)
+END_VAR
+VAR
+    s_Queue         : ARRAY[0..15] OF BOOL;     (* 0..c_QUEUE_SIZE-1, TRUE = NOK *)
+    s_Head          : INT;
+    s_Count         : INT;
+    s_LastResultId  : DINT;
+    s_ResultSeen    : BOOL;         (* result received for the part at the camera *)
+    s_CameraFall    : F_TRIG;
+    s_PickRise      : R_TRIG;
+END_VAR
+VAR_TEMP
+    v_Push          : BOOL;
+    v_PushNok       : BOOL;
+    v_PopNok        : BOOL;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </outputVars>
+          <localVars>
+            <variable name="s_Queue">
+              <type>
+                <array>
+                  <dimension lower="0" upper="15" />
+                  <baseType>
+                    <BOOL />
+                  </baseType>
+                </array>
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> 0..c_QUEUE_SIZE-1, TRUE = NOK </xhtml>
+              </documentation>
+            </variable>
+            <variable name="s_Head">
+              <type>
+                <INT />
+              </type>
+            </variable>
+            <variable name="s_Count">
+              <type>
+                <INT />
+              </type>
+            </variable>
+            <variable name="s_LastResultId">
+              <type>
+                <DINT />
+              </type>
+            </variable>
+            <variable name="s_ResultSeen">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> result received for the part at the camera </xhtml>
+              </documentation>
+            </variable>
+            <variable name="s_CameraFall">
+              <type>
+                <derived name="F_TRIG" />
+              </type>
+            </variable>
+            <variable name="s_PickRise">
+              <type>
+                <derived name="R_TRIG" />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_PartTracking - FIFO of decisions between camera and robot
+   ---------------------------------------------------------------------
+   Parts keep their order on the belt, so a FIFO is enough:
+   * a new vision result (ResultId changed) pushes the part's decision,
+   * a part leaving the camera photo eye without any result pushes NOK
+     (fail-safe) and counts o_MissingResults,
+   * a part arriving at the pick photo eye pops the oldest decision;
+     NOK (or an empty queue = unknown part) sets o_NokAtPick,
+   * i_PickDone (robot finished) clears o_NokAtPick.
+   Only one result is accepted per part (between two camera edges).
+   ===================================================================== *)
+FUNCTION_BLOCK FB_PartTracking
+VAR_INPUT
+    i_PeCamera      : BOOL;         (* photo eye at the camera *)
+    i_PePick        : BOOL;         (* photo eye at the pick position *)
+    i_ResultId      : DINT;         (* incremented by the bridge per result *)
+    i_ResultIsNok   : BOOL;         (* decision for the current result *)
+    i_PickDone      : BOOL;         (* robot removed the NOK part *)
+END_VAR
+VAR_OUTPUT
+    o_NokAtPick     : BOOL;         (* NOK part waiting at the pick position *)
+    o_QueueCount    : INT;
+    o_OkCount       : DINT;
+    o_NokCount      : DINT;
+    o_MissingResults: DINT;
+    o_Overflow      : BOOL;         (* more parts than c_QUEUE_SIZE *)
+END_VAR
+VAR
+    s_Queue         : ARRAY[0..15] OF BOOL;     (* 0..c_QUEUE_SIZE-1, TRUE = NOK *)
+    s_Head          : INT;
+    s_Count         : INT;
+    s_LastResultId  : DINT;
+    s_ResultSeen    : BOOL;         (* result received for the part at the camera *)
+    s_CameraFall    : F_TRIG;
+    s_PickRise      : R_TRIG;
+END_VAR
+VAR_TEMP
+    v_Push          : BOOL;
+    v_PushNok       : BOOL;
+    v_PopNok        : BOOL;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </localVars>
+          <tempVars>
+            <variable name="v_Push">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="v_PushNok">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="v_PopNok">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_PartTracking - FIFO of decisions between camera and robot
+   ---------------------------------------------------------------------
+   Parts keep their order on the belt, so a FIFO is enough:
+   * a new vision result (ResultId changed) pushes the part's decision,
+   * a part leaving the camera photo eye without any result pushes NOK
+     (fail-safe) and counts o_MissingResults,
+   * a part arriving at the pick photo eye pops the oldest decision;
+     NOK (or an empty queue = unknown part) sets o_NokAtPick,
+   * i_PickDone (robot finished) clears o_NokAtPick.
+   Only one result is accepted per part (between two camera edges).
+   ===================================================================== *)
+FUNCTION_BLOCK FB_PartTracking
+VAR_INPUT
+    i_PeCamera      : BOOL;         (* photo eye at the camera *)
+    i_PePick        : BOOL;         (* photo eye at the pick position *)
+    i_ResultId      : DINT;         (* incremented by the bridge per result *)
+    i_ResultIsNok   : BOOL;         (* decision for the current result *)
+    i_PickDone      : BOOL;         (* robot removed the NOK part *)
+END_VAR
+VAR_OUTPUT
+    o_NokAtPick     : BOOL;         (* NOK part waiting at the pick position *)
+    o_QueueCount    : INT;
+    o_OkCount       : DINT;
+    o_NokCount      : DINT;
+    o_MissingResults: DINT;
+    o_Overflow      : BOOL;         (* more parts than c_QUEUE_SIZE *)
+END_VAR
+VAR
+    s_Queue         : ARRAY[0..15] OF BOOL;     (* 0..c_QUEUE_SIZE-1, TRUE = NOK *)
+    s_Head          : INT;
+    s_Count         : INT;
+    s_LastResultId  : DINT;
+    s_ResultSeen    : BOOL;         (* result received for the part at the camera *)
+    s_CameraFall    : F_TRIG;
+    s_PickRise      : R_TRIG;
+END_VAR
+VAR_TEMP
+    v_Push          : BOOL;
+    v_PushNok       : BOOL;
+    v_PopNok        : BOOL;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </tempVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> =====================================================================
+   FB_PartTracking - FIFO of decisions between camera and robot
+   ---------------------------------------------------------------------
+   Parts keep their order on the belt, so a FIFO is enough:
+   * a new vision result (ResultId changed) pushes the part's decision,
+   * a part leaving the camera photo eye without any result pushes NOK
+     (fail-safe) and counts o_MissingResults,
+   * a part arriving at the pick photo eye pops the oldest decision;
+     NOK (or an empty queue = unknown part) sets o_NokAtPick,
+   * i_PickDone (robot finished) clears o_NokAtPick.
+   Only one result is accepted per part (between two camera edges).
+   ===================================================================== </xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">(* 1. New vision result -&gt; decision for the part under the camera *)
+v_Push := FALSE;
+IF i_ResultId &lt;&gt; s_LastResultId THEN
+    s_LastResultId := i_ResultId;
+    IF NOT s_ResultSeen THEN
+        v_Push := TRUE;
+        v_PushNok := i_ResultIsNok;
+        s_ResultSeen := TRUE;
+    END_IF
+END_IF
+
+(* 2. Part left the camera: no result -&gt; reject it (fail-safe) *)
+s_CameraFall(CLK := i_PeCamera);
+IF s_CameraFall.Q THEN
+    IF NOT s_ResultSeen THEN
+        v_Push := TRUE;
+        v_PushNok := TRUE;
+        o_MissingResults := o_MissingResults + 1;
+    END_IF
+    s_ResultSeen := FALSE;
+END_IF
+
+IF v_Push THEN
+    IF s_Count &lt; c_QUEUE_SIZE THEN
+        s_Queue[(s_Head + s_Count) MOD c_QUEUE_SIZE] := v_PushNok;
+        s_Count := s_Count + 1;
+    ELSE
+        o_Overflow := TRUE;
+    END_IF
+    IF v_PushNok THEN
+        o_NokCount := o_NokCount + 1;
+    ELSE
+        o_OkCount := o_OkCount + 1;
+    END_IF
+END_IF
+
+(* 3. Part at the pick position -&gt; oldest decision *)
+s_PickRise(CLK := i_PePick);
+IF s_PickRise.Q THEN
+    IF s_Count &gt; 0 THEN
+        v_PopNok := s_Queue[s_Head];
+        s_Head := (s_Head + 1) MOD c_QUEUE_SIZE;
+        s_Count := s_Count - 1;
+    ELSE
+        v_PopNok := TRUE;           (* unknown part: reject *)
+    END_IF
+    IF v_PopNok THEN
+        o_NokAtPick := TRUE;
+    END_IF
+END_IF
+
+IF i_PickDone THEN
+    o_NokAtPick := FALSE;
+END_IF
+
+o_QueueCount := s_Count;
+</xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_PartTracking - FIFO of decisions between camera and robot
+   ---------------------------------------------------------------------
+   Parts keep their order on the belt, so a FIFO is enough:
+   * a new vision result (ResultId changed) pushes the part's decision,
+   * a part leaving the camera photo eye without any result pushes NOK
+     (fail-safe) and counts o_MissingResults,
+   * a part arriving at the pick photo eye pops the oldest decision;
+     NOK (or an empty queue = unknown part) sets o_NokAtPick,
+   * i_PickDone (robot finished) clears o_NokAtPick.
+   Only one result is accepted per part (between two camera edges).
+   ===================================================================== *)
+FUNCTION_BLOCK FB_PartTracking
+VAR_INPUT
+    i_PeCamera      : BOOL;         (* photo eye at the camera *)
+    i_PePick        : BOOL;         (* photo eye at the pick position *)
+    i_ResultId      : DINT;         (* incremented by the bridge per result *)
+    i_ResultIsNok   : BOOL;         (* decision for the current result *)
+    i_PickDone      : BOOL;         (* robot removed the NOK part *)
+END_VAR
+VAR_OUTPUT
+    o_NokAtPick     : BOOL;         (* NOK part waiting at the pick position *)
+    o_QueueCount    : INT;
+    o_OkCount       : DINT;
+    o_NokCount      : DINT;
+    o_MissingResults: DINT;
+    o_Overflow      : BOOL;         (* more parts than c_QUEUE_SIZE *)
+END_VAR
+VAR
+    s_Queue         : ARRAY[0..15] OF BOOL;     (* 0..c_QUEUE_SIZE-1, TRUE = NOK *)
+    s_Head          : INT;
+    s_Count         : INT;
+    s_LastResultId  : DINT;
+    s_ResultSeen    : BOOL;         (* result received for the part at the camera *)
+    s_CameraFall    : F_TRIG;
+    s_PickRise      : R_TRIG;
+END_VAR
+VAR_TEMP
+    v_Push          : BOOL;
+    v_PushNok       : BOOL;
+    v_PopNok        : BOOL;
+END_VAR</xhtml>
+            </InterfaceAsPlainText>
+          </data>
+        </addData>
+      </pou>
+      <pou name="FB_RobotInterface" pouType="functionBlock">
+        <interface>
+          <inputVars>
+            <variable name="i_Enable">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> state allows robot motion </xhtml>
+              </documentation>
+            </variable>
+            <variable name="i_Request">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> part to pick at the pick position </xhtml>
+              </documentation>
+            </variable>
+            <variable name="i_Busy">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="i_Done">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="i_Error">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="i_Timeout">
+              <type>
+                <TIME />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_RobotInterface - pick handshake with the robot
+   ---------------------------------------------------------------------
+   Sequence:  IDLE --request--&gt; WAIT_DONE (PickCmd = TRUE)
+              --Done--&gt; WAIT_RELEASE (PickCmd = FALSE)
+              --Done = FALSE--&gt; IDLE + o_PickDone pulse
+   A pick that is not finished within i_Timeout, or a robot error, sets
+   o_Fault (pulse) and aborts. Losing i_Enable before Done aborts too;
+   after Done the sequence always completes, so a removed part is never
+   picked twice.
+   ===================================================================== *)
+FUNCTION_BLOCK FB_RobotInterface
+VAR_INPUT
+    i_Enable        : BOOL;         (* state allows robot motion *)
+    i_Request       : BOOL;         (* part to pick at the pick position *)
+    i_Busy          : BOOL;
+    i_Done          : BOOL;
+    i_Error         : BOOL;
+    i_Timeout       : TIME;
+END_VAR
+VAR_OUTPUT
+    o_PickCmd       : BOOL;
+    o_Active        : BOOL;         (* sequence running: belt must not move *)
+    o_PickDone      : BOOL;         (* pulse: part removed *)
+    o_Fault         : BOOL;         (* pulse: timeout or robot error *)
+END_VAR
+VAR
+    s_Step          : INT;
+    s_Timer         : TON;
+END_VAR
+VAR CONSTANT
+    c_STEP_IDLE         : INT := 0;
+    c_STEP_WAIT_DONE    : INT := 10;
+    c_STEP_WAIT_RELEASE : INT := 20;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inputVars>
+          <outputVars>
+            <variable name="o_PickCmd">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="o_Active">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> sequence running: belt must not move </xhtml>
+              </documentation>
+            </variable>
+            <variable name="o_PickDone">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> pulse: part removed </xhtml>
+              </documentation>
+            </variable>
+            <variable name="o_Fault">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> pulse: timeout or robot error </xhtml>
+              </documentation>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_RobotInterface - pick handshake with the robot
+   ---------------------------------------------------------------------
+   Sequence:  IDLE --request--&gt; WAIT_DONE (PickCmd = TRUE)
+              --Done--&gt; WAIT_RELEASE (PickCmd = FALSE)
+              --Done = FALSE--&gt; IDLE + o_PickDone pulse
+   A pick that is not finished within i_Timeout, or a robot error, sets
+   o_Fault (pulse) and aborts. Losing i_Enable before Done aborts too;
+   after Done the sequence always completes, so a removed part is never
+   picked twice.
+   ===================================================================== *)
+FUNCTION_BLOCK FB_RobotInterface
+VAR_INPUT
+    i_Enable        : BOOL;         (* state allows robot motion *)
+    i_Request       : BOOL;         (* part to pick at the pick position *)
+    i_Busy          : BOOL;
+    i_Done          : BOOL;
+    i_Error         : BOOL;
+    i_Timeout       : TIME;
+END_VAR
+VAR_OUTPUT
+    o_PickCmd       : BOOL;
+    o_Active        : BOOL;         (* sequence running: belt must not move *)
+    o_PickDone      : BOOL;         (* pulse: part removed *)
+    o_Fault         : BOOL;         (* pulse: timeout or robot error *)
+END_VAR
+VAR
+    s_Step          : INT;
+    s_Timer         : TON;
+END_VAR
+VAR CONSTANT
+    c_STEP_IDLE         : INT := 0;
+    c_STEP_WAIT_DONE    : INT := 10;
+    c_STEP_WAIT_RELEASE : INT := 20;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </outputVars>
+          <localVars>
+            <variable name="s_Step">
+              <type>
+                <INT />
+              </type>
+            </variable>
+            <variable name="s_Timer">
+              <type>
+                <derived name="TON" />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_RobotInterface - pick handshake with the robot
+   ---------------------------------------------------------------------
+   Sequence:  IDLE --request--&gt; WAIT_DONE (PickCmd = TRUE)
+              --Done--&gt; WAIT_RELEASE (PickCmd = FALSE)
+              --Done = FALSE--&gt; IDLE + o_PickDone pulse
+   A pick that is not finished within i_Timeout, or a robot error, sets
+   o_Fault (pulse) and aborts. Losing i_Enable before Done aborts too;
+   after Done the sequence always completes, so a removed part is never
+   picked twice.
+   ===================================================================== *)
+FUNCTION_BLOCK FB_RobotInterface
+VAR_INPUT
+    i_Enable        : BOOL;         (* state allows robot motion *)
+    i_Request       : BOOL;         (* part to pick at the pick position *)
+    i_Busy          : BOOL;
+    i_Done          : BOOL;
+    i_Error         : BOOL;
+    i_Timeout       : TIME;
+END_VAR
+VAR_OUTPUT
+    o_PickCmd       : BOOL;
+    o_Active        : BOOL;         (* sequence running: belt must not move *)
+    o_PickDone      : BOOL;         (* pulse: part removed *)
+    o_Fault         : BOOL;         (* pulse: timeout or robot error *)
+END_VAR
+VAR
+    s_Step          : INT;
+    s_Timer         : TON;
+END_VAR
+VAR CONSTANT
+    c_STEP_IDLE         : INT := 0;
+    c_STEP_WAIT_DONE    : INT := 10;
+    c_STEP_WAIT_RELEASE : INT := 20;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </localVars>
+          <localVars constant="true">
+            <variable name="c_STEP_IDLE">
+              <type>
+                <INT />
+              </type>
+              <initialValue>
+                <simpleValue value="0" />
+              </initialValue>
+            </variable>
+            <variable name="c_STEP_WAIT_DONE">
+              <type>
+                <INT />
+              </type>
+              <initialValue>
+                <simpleValue value="10" />
+              </initialValue>
+            </variable>
+            <variable name="c_STEP_WAIT_RELEASE">
+              <type>
+                <INT />
+              </type>
+              <initialValue>
+                <simpleValue value="20" />
+              </initialValue>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_RobotInterface - pick handshake with the robot
+   ---------------------------------------------------------------------
+   Sequence:  IDLE --request--&gt; WAIT_DONE (PickCmd = TRUE)
+              --Done--&gt; WAIT_RELEASE (PickCmd = FALSE)
+              --Done = FALSE--&gt; IDLE + o_PickDone pulse
+   A pick that is not finished within i_Timeout, or a robot error, sets
+   o_Fault (pulse) and aborts. Losing i_Enable before Done aborts too;
+   after Done the sequence always completes, so a removed part is never
+   picked twice.
+   ===================================================================== *)
+FUNCTION_BLOCK FB_RobotInterface
+VAR_INPUT
+    i_Enable        : BOOL;         (* state allows robot motion *)
+    i_Request       : BOOL;         (* part to pick at the pick position *)
+    i_Busy          : BOOL;
+    i_Done          : BOOL;
+    i_Error         : BOOL;
+    i_Timeout       : TIME;
+END_VAR
+VAR_OUTPUT
+    o_PickCmd       : BOOL;
+    o_Active        : BOOL;         (* sequence running: belt must not move *)
+    o_PickDone      : BOOL;         (* pulse: part removed *)
+    o_Fault         : BOOL;         (* pulse: timeout or robot error *)
+END_VAR
+VAR
+    s_Step          : INT;
+    s_Timer         : TON;
+END_VAR
+VAR CONSTANT
+    c_STEP_IDLE         : INT := 0;
+    c_STEP_WAIT_DONE    : INT := 10;
+    c_STEP_WAIT_RELEASE : INT := 20;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </localVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> =====================================================================
+   FB_RobotInterface - pick handshake with the robot
+   ---------------------------------------------------------------------
+   Sequence:  IDLE --request--&gt; WAIT_DONE (PickCmd = TRUE)
+              --Done--&gt; WAIT_RELEASE (PickCmd = FALSE)
+              --Done = FALSE--&gt; IDLE + o_PickDone pulse
+   A pick that is not finished within i_Timeout, or a robot error, sets
+   o_Fault (pulse) and aborts. Losing i_Enable before Done aborts too;
+   after Done the sequence always completes, so a removed part is never
+   picked twice.
+   ===================================================================== </xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">o_PickDone := FALSE;
+o_Fault := FALSE;
+
+IF NOT i_Enable AND s_Step = c_STEP_WAIT_DONE THEN
+    s_Step := c_STEP_IDLE;          (* abort: part is still on the belt *)
+END_IF
+
+CASE s_Step OF
+    c_STEP_IDLE:
+        IF i_Enable AND i_Request AND NOT i_Busy AND NOT i_Done THEN
+            s_Step := c_STEP_WAIT_DONE;
+        END_IF
+
+    c_STEP_WAIT_DONE:
+        IF i_Done THEN
+            s_Step := c_STEP_WAIT_RELEASE;
+        END_IF
+
+    c_STEP_WAIT_RELEASE:
+        IF NOT i_Done THEN
+            o_PickDone := TRUE;
+            s_Step := c_STEP_IDLE;
+        END_IF
+END_CASE
+
+s_Timer(IN := (s_Step &lt;&gt; c_STEP_IDLE), PT := i_Timeout);
+IF s_Timer.Q OR (i_Error AND s_Step &lt;&gt; c_STEP_IDLE) THEN
+    o_Fault := TRUE;
+    s_Step := c_STEP_IDLE;
+    s_Timer(IN := FALSE);
+END_IF
+
+o_PickCmd := (s_Step = c_STEP_WAIT_DONE);
+o_Active := (s_Step &lt;&gt; c_STEP_IDLE);
+</xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_RobotInterface - pick handshake with the robot
+   ---------------------------------------------------------------------
+   Sequence:  IDLE --request--&gt; WAIT_DONE (PickCmd = TRUE)
+              --Done--&gt; WAIT_RELEASE (PickCmd = FALSE)
+              --Done = FALSE--&gt; IDLE + o_PickDone pulse
+   A pick that is not finished within i_Timeout, or a robot error, sets
+   o_Fault (pulse) and aborts. Losing i_Enable before Done aborts too;
+   after Done the sequence always completes, so a removed part is never
+   picked twice.
+   ===================================================================== *)
+FUNCTION_BLOCK FB_RobotInterface
+VAR_INPUT
+    i_Enable        : BOOL;         (* state allows robot motion *)
+    i_Request       : BOOL;         (* part to pick at the pick position *)
+    i_Busy          : BOOL;
+    i_Done          : BOOL;
+    i_Error         : BOOL;
+    i_Timeout       : TIME;
+END_VAR
+VAR_OUTPUT
+    o_PickCmd       : BOOL;
+    o_Active        : BOOL;         (* sequence running: belt must not move *)
+    o_PickDone      : BOOL;         (* pulse: part removed *)
+    o_Fault         : BOOL;         (* pulse: timeout or robot error *)
+END_VAR
+VAR
+    s_Step          : INT;
+    s_Timer         : TON;
+END_VAR
+VAR CONSTANT
+    c_STEP_IDLE         : INT := 0;
+    c_STEP_WAIT_DONE    : INT := 10;
+    c_STEP_WAIT_RELEASE : INT := 20;
+END_VAR</xhtml>
+            </InterfaceAsPlainText>
+          </data>
+        </addData>
+      </pou>
+      <pou name="FB_VisionDecision" pouType="functionBlock">
+        <interface>
+          <inputVars>
+            <variable name="i_Class">
+              <type>
+                <INT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> -1 none, 0 ok, 1..3 defects </xhtml>
+              </documentation>
+            </variable>
+            <variable name="i_Confidence">
+              <type>
+                <REAL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> 0..1 </xhtml>
+              </documentation>
+            </variable>
+            <variable name="i_OkMinConf">
+              <type>
+                <REAL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> e.g. c_OK_MIN_CONF </xhtml>
+              </documentation>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_VisionDecision - OK/NOK decision from the vision result
+   ---------------------------------------------------------------------
+   Fail-safe rule: a part is OK only if the model says "ok" with a
+   confidence of at least i_OkMinConf. Every defect class, an unsure "ok"
+   and "no detection" (class -1) give NOK.
+   ===================================================================== *)
+FUNCTION_BLOCK FB_VisionDecision
+VAR_INPUT
+    i_Class         : INT;          (* -1 none, 0 ok, 1..3 defects *)
+    i_Confidence    : REAL;         (* 0..1 *)
+    i_OkMinConf     : REAL;         (* e.g. c_OK_MIN_CONF *)
+END_VAR
+VAR_OUTPUT
+    o_IsNok         : BOOL;
+    o_Decision      : INT;          (* c_DECISION_OK / c_DECISION_NOK *)
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inputVars>
+          <outputVars>
+            <variable name="o_IsNok">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="o_Decision">
+              <type>
+                <INT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> c_DECISION_OK / c_DECISION_NOK </xhtml>
+              </documentation>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_VisionDecision - OK/NOK decision from the vision result
+   ---------------------------------------------------------------------
+   Fail-safe rule: a part is OK only if the model says "ok" with a
+   confidence of at least i_OkMinConf. Every defect class, an unsure "ok"
+   and "no detection" (class -1) give NOK.
+   ===================================================================== *)
+FUNCTION_BLOCK FB_VisionDecision
+VAR_INPUT
+    i_Class         : INT;          (* -1 none, 0 ok, 1..3 defects *)
+    i_Confidence    : REAL;         (* 0..1 *)
+    i_OkMinConf     : REAL;         (* e.g. c_OK_MIN_CONF *)
+END_VAR
+VAR_OUTPUT
+    o_IsNok         : BOOL;
+    o_Decision      : INT;          (* c_DECISION_OK / c_DECISION_NOK *)
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </outputVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> =====================================================================
+   FB_VisionDecision - OK/NOK decision from the vision result
+   ---------------------------------------------------------------------
+   Fail-safe rule: a part is OK only if the model says "ok" with a
+   confidence of at least i_OkMinConf. Every defect class, an unsure "ok"
+   and "no detection" (class -1) give NOK.
+   ===================================================================== </xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">o_IsNok := NOT ((i_Class = c_CLASS_OK) AND (i_Confidence &gt;= i_OkMinConf));
+IF o_IsNok THEN
+    o_Decision := c_DECISION_NOK;
+ELSE
+    o_Decision := c_DECISION_OK;
+END_IF
+</xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   FB_VisionDecision - OK/NOK decision from the vision result
+   ---------------------------------------------------------------------
+   Fail-safe rule: a part is OK only if the model says "ok" with a
+   confidence of at least i_OkMinConf. Every defect class, an unsure "ok"
+   and "no detection" (class -1) give NOK.
+   ===================================================================== *)
+FUNCTION_BLOCK FB_VisionDecision
+VAR_INPUT
+    i_Class         : INT;          (* -1 none, 0 ok, 1..3 defects *)
+    i_Confidence    : REAL;         (* 0..1 *)
+    i_OkMinConf     : REAL;         (* e.g. c_OK_MIN_CONF *)
+END_VAR
+VAR_OUTPUT
+    o_IsNok         : BOOL;
+    o_Decision      : INT;          (* c_DECISION_OK / c_DECISION_NOK *)
+END_VAR</xhtml>
+            </InterfaceAsPlainText>
+          </data>
+        </addData>
+      </pou>
+      <pou name="PRG_Main" pouType="program">
+        <interface>
+          <localVars>
+            <variable name="s_BridgeWatchdog">
+              <type>
+                <derived name="FB_CommWatchdog" />
+              </type>
+            </variable>
+            <variable name="s_VisionWatchdog">
+              <type>
+                <derived name="FB_CommWatchdog" />
+              </type>
+            </variable>
+            <variable name="s_Decision">
+              <type>
+                <derived name="FB_VisionDecision" />
+              </type>
+            </variable>
+            <variable name="s_Tracking">
+              <type>
+                <derived name="FB_PartTracking" />
+              </type>
+            </variable>
+            <variable name="s_Safety">
+              <type>
+                <derived name="FB_LidarSafety" />
+              </type>
+            </variable>
+            <variable name="s_Robot">
+              <type>
+                <derived name="FB_RobotInterface" />
+              </type>
+            </variable>
+            <variable name="s_Alarms">
+              <type>
+                <derived name="FB_AlarmManager" />
+              </type>
+            </variable>
+            <variable name="s_StateMachine">
+              <type>
+                <derived name="FB_CellStateMachine" />
+              </type>
+            </variable>
+            <variable name="s_Conveyor">
+              <type>
+                <derived name="FB_Conveyor" />
+              </type>
+            </variable>
+            <variable name="s_ManualPickReq">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> manual pick requested, until done </xhtml>
+              </documentation>
+            </variable>
+            <variable name="s_AlarmCond">
+              <type>
+                <array>
+                  <dimension lower="1" upper="6" />
+                  <baseType>
+                    <BOOL />
+                  </baseType>
+                </array>
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   PRG_Main - cyclic main program of the sorting cell (MainTask)
+   ---------------------------------------------------------------------
+   Reads the process image (GVL Cell, written by the OPC UA bridge),
+   calls the function blocks in a fixed order and writes the outputs
+   back to Cell. All control and safety decisions are made here; the
+   Python side only delivers sensor data and displays the results.
+   Order: HMI -&gt; watchdogs -&gt; vision/tracking -&gt; safety -&gt; robot
+          -&gt; alarms -&gt; state machine -&gt; conveyor -&gt; outputs
+   ===================================================================== *)
+PROGRAM PRG_Main
+VAR
+    s_BridgeWatchdog : FB_CommWatchdog;
+    s_VisionWatchdog : FB_CommWatchdog;
+    s_Decision       : FB_VisionDecision;
+    s_Tracking       : FB_PartTracking;
+    s_Safety         : FB_LidarSafety;
+    s_Robot          : FB_RobotInterface;
+    s_Alarms         : FB_AlarmManager;
+    s_StateMachine   : FB_CellStateMachine;
+    s_Conveyor       : FB_Conveyor;
+
+    s_ManualPickReq  : BOOL;        (* manual pick requested, until done *)
+    s_AlarmCond      : ARRAY[1..6] OF BOOL;
+END_VAR
+VAR_TEMP
+    v_Start         : BOOL;
+    v_Stop          : BOOL;
+    v_Reset         : BOOL;
+    v_ManualPick    : BOOL;
+    v_State         : INT;
+    v_RobotEnable   : BOOL;
+    v_RobotRequest  : BOOL;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </localVars>
+          <tempVars>
+            <variable name="v_Start">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="v_Stop">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="v_Reset">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="v_ManualPick">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="v_State">
+              <type>
+                <INT />
+              </type>
+            </variable>
+            <variable name="v_RobotEnable">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="v_RobotRequest">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   PRG_Main - cyclic main program of the sorting cell (MainTask)
+   ---------------------------------------------------------------------
+   Reads the process image (GVL Cell, written by the OPC UA bridge),
+   calls the function blocks in a fixed order and writes the outputs
+   back to Cell. All control and safety decisions are made here; the
+   Python side only delivers sensor data and displays the results.
+   Order: HMI -&gt; watchdogs -&gt; vision/tracking -&gt; safety -&gt; robot
+          -&gt; alarms -&gt; state machine -&gt; conveyor -&gt; outputs
+   ===================================================================== *)
+PROGRAM PRG_Main
+VAR
+    s_BridgeWatchdog : FB_CommWatchdog;
+    s_VisionWatchdog : FB_CommWatchdog;
+    s_Decision       : FB_VisionDecision;
+    s_Tracking       : FB_PartTracking;
+    s_Safety         : FB_LidarSafety;
+    s_Robot          : FB_RobotInterface;
+    s_Alarms         : FB_AlarmManager;
+    s_StateMachine   : FB_CellStateMachine;
+    s_Conveyor       : FB_Conveyor;
+
+    s_ManualPickReq  : BOOL;        (* manual pick requested, until done *)
+    s_AlarmCond      : ARRAY[1..6] OF BOOL;
+END_VAR
+VAR_TEMP
+    v_Start         : BOOL;
+    v_Stop          : BOOL;
+    v_Reset         : BOOL;
+    v_ManualPick    : BOOL;
+    v_State         : INT;
+    v_RobotEnable   : BOOL;
+    v_RobotRequest  : BOOL;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </tempVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> =====================================================================
+   PRG_Main - cyclic main program of the sorting cell (MainTask)
+   ---------------------------------------------------------------------
+   Reads the process image (GVL Cell, written by the OPC UA bridge),
+   calls the function blocks in a fixed order and writes the outputs
+   back to Cell. All control and safety decisions are made here; the
+   Python side only delivers sensor data and displays the results.
+   Order: HMI -&gt; watchdogs -&gt; vision/tracking -&gt; safety -&gt; robot
+          -&gt; alarms -&gt; state machine -&gt; conveyor -&gt; outputs
+   ===================================================================== </xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">(* ---- 1. HMI pulse commands: read once, then clear ---------------- *)
+v_Start := Cell.Hmi.Start;
+v_Stop := Cell.Hmi.Stop;
+v_Reset := Cell.Hmi.Reset;
+v_ManualPick := Cell.Hmi.ManualPick;
+Cell.Hmi.Start := FALSE;
+Cell.Hmi.Stop := FALSE;
+Cell.Hmi.Reset := FALSE;
+Cell.Hmi.ManualPick := FALSE;
+
+v_State := s_StateMachine.o_State;  (* state of the previous cycle *)
+
+(* ---- 2. Communication watchdogs ---------------------------------- *)
+s_BridgeWatchdog(i_Counter := Cell.Comm.BridgeHeartbeat, i_Timeout := c_BRIDGE_TIMEOUT);
+s_VisionWatchdog(i_Counter := Cell.Vision.Heartbeat, i_Timeout := c_VISION_TIMEOUT);
+
+(* ---- 3. Vision decision and part tracking ------------------------ *)
+s_Decision(i_Class := Cell.Vision.ResultClass,
+           i_Confidence := Cell.Vision.ResultConfidence,
+           i_OkMinConf := c_OK_MIN_CONF);
+
+s_Tracking(i_PeCamera := Cell.Conveyor.PhotoEyeCamera,
+           i_PePick := Cell.Conveyor.PhotoEyePick,
+           i_ResultId := Cell.Vision.ResultId,
+           i_ResultIsNok := s_Decision.o_IsNok,
+           i_PickDone := s_Robot.o_PickDone);   (* pulse from the previous cycle *)
+
+(* ---- 4. LiDAR safety --------------------------------------------- *)
+s_Safety(i_WarnFieldFree := Cell.Safety.WarnFieldFree,
+         i_ProtFieldFree := Cell.Safety.ProtFieldFree,
+         i_LidarOk := Cell.Safety.LidarOk,
+         i_InputsValid := s_BridgeWatchdog.o_Ok,
+         i_Reset := v_Reset);
+
+(* ---- 5. Robot ---------------------------------------------------- *)
+IF v_ManualPick AND v_State = c_STATE_MANUAL THEN
+    s_ManualPickReq := TRUE;
+END_IF
+IF v_State &lt;&gt; c_STATE_MANUAL OR s_Robot.o_PickDone THEN
+    s_ManualPickReq := FALSE;
+END_IF
+
+v_RobotEnable := (v_State = c_STATE_RUNNING) OR (v_State = c_STATE_MANUAL)
+                 OR (v_State = c_STATE_PAUSED AND s_Robot.o_Active);   (* finish current pick *)
+IF v_State = c_STATE_MANUAL THEN
+    v_RobotRequest := s_ManualPickReq;
+ELSE
+    v_RobotRequest := s_Tracking.o_NokAtPick;
+END_IF
+
+s_Robot(i_Enable := v_RobotEnable AND s_Safety.o_SpeedFactor &gt; 0.0,
+        i_Request := v_RobotRequest,
+        i_Busy := Cell.Robot.Busy,
+        i_Done := Cell.Robot.Done,
+        i_Error := Cell.Robot.Error,
+        i_Timeout := c_PICK_TIMEOUT);
+
+(* ---- 6. Alarms --------------------------------------------------- *)
+s_AlarmCond[c_ALM_ESTOP] := NOT Cell.Safety.EStopOk;
+s_AlarmCond[c_ALM_LIDAR_FAULT] := s_Safety.o_LidarFault;
+s_AlarmCond[c_ALM_BRIDGE_COMM] := NOT s_BridgeWatchdog.o_Ok;
+s_AlarmCond[c_ALM_CAMERA_COMM] := NOT s_VisionWatchdog.o_Ok;
+s_AlarmCond[c_ALM_ROBOT] := s_Robot.o_Fault OR (Cell.Robot.Error AND s_BridgeWatchdog.o_Ok);
+s_AlarmCond[c_ALM_PROTECTIVE_STOP] := s_Safety.o_DangerPresent;
+
+s_Alarms(i_Conditions := s_AlarmCond, i_Reset := v_Reset, io_Alarms := Cell.Alarms);
+
+(* ---- 7. State machine -------------------------------------------- *)
+s_StateMachine(i_Start := v_Start,
+               i_Stop := v_Stop,
+               i_Reset := v_Reset,
+               i_ManualMode := Cell.Hmi.ManualMode,
+               i_EStopOk := Cell.Safety.EStopOk,
+               i_AlarmLatched := s_Alarms.o_AnyLatched,
+               i_StartPermissive := s_BridgeWatchdog.o_Ok AND s_VisionWatchdog.o_Ok
+                                    AND NOT s_Safety.o_ProtectiveStop);
+v_State := s_StateMachine.o_State;
+
+(* ---- 8. Conveyor ------------------------------------------------- *)
+s_Conveyor(i_AutoRun := (v_State = c_STATE_RUNNING),
+           i_HoldForPick := s_Tracking.o_NokAtPick OR s_Robot.o_Active,
+           i_Jog := Cell.Hmi.JogConveyor AND (v_State = c_STATE_MANUAL),
+           i_SpeedFactor := s_Safety.o_SpeedFactor);
+
+(* ---- 9. Outputs to the process image ----------------------------- *)
+Cell.Conveyor.Run := s_Conveyor.o_Run;
+Cell.Conveyor.SpeedPercent := s_Conveyor.o_SpeedPercent;
+
+Cell.Robot.PickCmd := s_Robot.o_PickCmd;
+Cell.Robot.SpeedFactor := s_Safety.o_SpeedFactor;
+IF s_Robot.o_PickDone THEN
+    Cell.Robot.PickCount := Cell.Robot.PickCount + 1;
+END_IF
+
+Cell.Vision.ServiceOk := s_VisionWatchdog.o_Ok;
+IF Cell.Vision.ResultId = 0 THEN
+    Cell.Vision.LastDecision := c_DECISION_NONE;
+ELSE
+    Cell.Vision.LastDecision := s_Decision.o_Decision;
+END_IF
+Cell.Vision.OkCount := s_Tracking.o_OkCount;
+Cell.Vision.NokCount := s_Tracking.o_NokCount;
+Cell.Vision.QueueCount := s_Tracking.o_QueueCount;
+Cell.Vision.MissingResults := s_Tracking.o_MissingResults;
+
+Cell.Safety.Zone := s_Safety.o_Zone;
+Cell.Safety.SpeedFactor := s_Safety.o_SpeedFactor;
+Cell.Safety.ProtectiveStop := s_Safety.o_ProtectiveStop;
+
+Cell.Comm.BridgeOk := s_BridgeWatchdog.o_Ok;
+
+Cell.Status.State := v_State;
+Cell.Status.StateText := s_StateMachine.o_StateText;
+Cell.Status.ReadyToStart := s_StateMachine.o_ReadyToStart;
+Cell.Status.PlcHeartbeat := Cell.Status.PlcHeartbeat + 1;
+Cell.Status.ActiveAlarms := s_Alarms.o_LatchedCount;
+Cell.Status.UnackedAlarms := s_Alarms.o_UnackedCount;
+Cell.Status.HighestPriority := s_Alarms.o_HighestPriority;
+</xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   PRG_Main - cyclic main program of the sorting cell (MainTask)
+   ---------------------------------------------------------------------
+   Reads the process image (GVL Cell, written by the OPC UA bridge),
+   calls the function blocks in a fixed order and writes the outputs
+   back to Cell. All control and safety decisions are made here; the
+   Python side only delivers sensor data and displays the results.
+   Order: HMI -&gt; watchdogs -&gt; vision/tracking -&gt; safety -&gt; robot
+          -&gt; alarms -&gt; state machine -&gt; conveyor -&gt; outputs
+   ===================================================================== *)
+PROGRAM PRG_Main
+VAR
+    s_BridgeWatchdog : FB_CommWatchdog;
+    s_VisionWatchdog : FB_CommWatchdog;
+    s_Decision       : FB_VisionDecision;
+    s_Tracking       : FB_PartTracking;
+    s_Safety         : FB_LidarSafety;
+    s_Robot          : FB_RobotInterface;
+    s_Alarms         : FB_AlarmManager;
+    s_StateMachine   : FB_CellStateMachine;
+    s_Conveyor       : FB_Conveyor;
+
+    s_ManualPickReq  : BOOL;        (* manual pick requested, until done *)
+    s_AlarmCond      : ARRAY[1..6] OF BOOL;
+END_VAR
+VAR_TEMP
+    v_Start         : BOOL;
+    v_Stop          : BOOL;
+    v_Reset         : BOOL;
+    v_ManualPick    : BOOL;
+    v_State         : INT;
+    v_RobotEnable   : BOOL;
+    v_RobotRequest  : BOOL;
+END_VAR</xhtml>
+            </InterfaceAsPlainText>
+          </data>
+        </addData>
+      </pou>
+    </pous>
+  </types>
+  <instances>
+    <configurations />
+  </instances>
+  <addData>
+    <data name="http://www.3s-software.com/plcopenxml/globalvars" handleUnknown="implementation">
+      <globalVars name="Cell">
+        <variable name="Conveyor">
+          <type>
+            <derived name="ST_ConveyorIO" />
+          </type>
+        </variable>
+        <variable name="Vision">
+          <type>
+            <derived name="ST_VisionIO" />
+          </type>
+        </variable>
+        <variable name="Robot">
+          <type>
+            <derived name="ST_RobotIO" />
+          </type>
+        </variable>
+        <variable name="Safety">
+          <type>
+            <derived name="ST_SafetyIO" />
+          </type>
+        </variable>
+        <variable name="Hmi">
+          <type>
+            <derived name="ST_HmiCmd" />
+          </type>
+        </variable>
+        <variable name="Status">
+          <type>
+            <derived name="ST_CellStatus" />
+          </type>
+        </variable>
+        <variable name="Comm">
+          <type>
+            <derived name="ST_CommIO" />
+          </type>
+        </variable>
+        <variable name="Alarms">
+          <type>
+            <array>
+              <dimension lower="1" upper="6" />
+              <baseType>
+                <derived name="ST_Alarm" />
+              </baseType>
+            </array>
+          </type>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> 1..c_ALARM_COUNT </xhtml>
+          </documentation>
+        </variable>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+            <Attributes>
+              <Attribute Name="symbol" Value="readwrite" />
+            </Attributes>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   Cell - process image exchanged over OPC UA
+   ---------------------------------------------------------------------
+   Browse path on the server: ...Application.Cell.&lt;Group&gt;.&lt;Signal&gt;,
+   e.g. Cell.Conveyor.Run. Full list: docs/tag_list.md.
+   The 'symbol' attribute publishes every variable of this list in the
+   Symbol Configuration (CODESYS-specific pragma).
+   ===================================================================== *)
+{attribute 'symbol' := 'readwrite'}
+VAR_GLOBAL
+    Conveyor    : ST_ConveyorIO;
+    Vision      : ST_VisionIO;
+    Robot       : ST_RobotIO;
+    Safety      : ST_SafetyIO;
+    Hmi         : ST_HmiCmd;
+    Status      : ST_CellStatus;
+    Comm        : ST_CommIO;
+    Alarms      : ARRAY[1..6] OF ST_Alarm;      (* 1..c_ALARM_COUNT *)
+END_VAR
+</xhtml>
+            </InterfaceAsPlainText>
+          </data>
+        </addData>
+        <documentation>
+          <xhtml xmlns="http://www.w3.org/1999/xhtml"> =====================================================================
+   Cell - process image exchanged over OPC UA
+   ---------------------------------------------------------------------
+   Browse path on the server: ...Application.Cell.&lt;Group&gt;.&lt;Signal&gt;,
+   e.g. Cell.Conveyor.Run. Full list: docs/tag_list.md.
+   The 'symbol' attribute publishes every variable of this list in the
+   Symbol Configuration (CODESYS-specific pragma).
+   ===================================================================== </xhtml>
+        </documentation>
+      </globalVars>
+    </data>
+    <data name="http://www.3s-software.com/plcopenxml/globalvars" handleUnknown="implementation">
+      <globalVars name="GVL_Const" constant="true">
+        <variable name="c_STATE_IDLE">
+          <type>
+            <INT />
+          </type>
+          <initialValue>
+            <simpleValue value="0" />
+          </initialValue>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> Cell states (Cell.Status.State) </xhtml>
+          </documentation>
+        </variable>
+        <variable name="c_STATE_RUNNING">
+          <type>
+            <INT />
+          </type>
+          <initialValue>
+            <simpleValue value="1" />
+          </initialValue>
+        </variable>
+        <variable name="c_STATE_PAUSED">
+          <type>
+            <INT />
+          </type>
+          <initialValue>
+            <simpleValue value="2" />
+          </initialValue>
+        </variable>
+        <variable name="c_STATE_FAULT">
+          <type>
+            <INT />
+          </type>
+          <initialValue>
+            <simpleValue value="3" />
+          </initialValue>
+        </variable>
+        <variable name="c_STATE_MANUAL">
+          <type>
+            <INT />
+          </type>
+          <initialValue>
+            <simpleValue value="4" />
+          </initialValue>
+        </variable>
+        <variable name="c_STATE_ESTOP">
+          <type>
+            <INT />
+          </type>
+          <initialValue>
+            <simpleValue value="5" />
+          </initialValue>
+        </variable>
+        <variable name="c_ZONE_CLEAR">
+          <type>
+            <INT />
+          </type>
+          <initialValue>
+            <simpleValue value="0" />
+          </initialValue>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> LiDAR zone (Cell.Safety.Zone) </xhtml>
+          </documentation>
+        </variable>
+        <variable name="c_ZONE_WARNING">
+          <type>
+            <INT />
+          </type>
+          <initialValue>
+            <simpleValue value="1" />
+          </initialValue>
+        </variable>
+        <variable name="c_ZONE_DANGER">
+          <type>
+            <INT />
+          </type>
+          <initialValue>
+            <simpleValue value="2" />
+          </initialValue>
+        </variable>
+        <variable name="c_ZONE_FAULT">
+          <type>
+            <INT />
+          </type>
+          <initialValue>
+            <simpleValue value="3" />
+          </initialValue>
+        </variable>
+        <variable name="c_CLASS_NONE">
+          <type>
+            <INT />
+          </type>
+          <initialValue>
+            <simpleValue value="-1" />
+          </initialValue>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> no part detected </xhtml>
+          </documentation>
+        </variable>
+        <variable name="c_CLASS_OK">
+          <type>
+            <INT />
+          </type>
+          <initialValue>
+            <simpleValue value="0" />
+          </initialValue>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> 1 scratch, 2 color, 3 missing_pin = NOK </xhtml>
+          </documentation>
+        </variable>
+        <variable name="c_DECISION_NONE">
+          <type>
+            <INT />
+          </type>
+          <initialValue>
+            <simpleValue value="0" />
+          </initialValue>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> Sorting decision (Cell.Vision.LastDecision) </xhtml>
+          </documentation>
+        </variable>
+        <variable name="c_DECISION_OK">
+          <type>
+            <INT />
+          </type>
+          <initialValue>
+            <simpleValue value="1" />
+          </initialValue>
+        </variable>
+        <variable name="c_DECISION_NOK">
+          <type>
+            <INT />
+          </type>
+          <initialValue>
+            <simpleValue value="2" />
+          </initialValue>
+        </variable>
+        <variable name="c_OK_MIN_CONF">
+          <type>
+            <REAL />
+          </type>
+          <initialValue>
+            <simpleValue value="0.9" />
+          </initialValue>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> Fail-safe vision rule: OK only if the "ok" confidence is at least this
+       value (see docs/model_report.md, section 5) </xhtml>
+          </documentation>
+        </variable>
+        <variable name="c_WARN_SPEED_FACTOR">
+          <type>
+            <REAL />
+          </type>
+          <initialValue>
+            <simpleValue value="0.3" />
+          </initialValue>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> person in the LiDAR warning field </xhtml>
+          </documentation>
+        </variable>
+        <variable name="c_MANUAL_SPEED_FACTOR">
+          <type>
+            <REAL />
+          </type>
+          <initialValue>
+            <simpleValue value="0.3" />
+          </initialValue>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> conveyor jog in Manual </xhtml>
+          </documentation>
+        </variable>
+        <variable name="c_BRIDGE_TIMEOUT">
+          <type>
+            <TIME />
+          </type>
+          <initialValue>
+            <simpleValue value="TIME#1s0ms" />
+          </initialValue>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> OPC UA bridge heartbeat </xhtml>
+          </documentation>
+        </variable>
+        <variable name="c_VISION_TIMEOUT">
+          <type>
+            <TIME />
+          </type>
+          <initialValue>
+            <simpleValue value="TIME#2s0ms" />
+          </initialValue>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> vision service heartbeat </xhtml>
+          </documentation>
+        </variable>
+        <variable name="c_PICK_TIMEOUT">
+          <type>
+            <TIME />
+          </type>
+          <initialValue>
+            <simpleValue value="TIME#15s0ms" />
+          </initialValue>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> complete pick cycle </xhtml>
+          </documentation>
+        </variable>
+        <variable name="c_QUEUE_SIZE">
+          <type>
+            <INT />
+          </type>
+          <initialValue>
+            <simpleValue value="16" />
+          </initialValue>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> Part tracking queue between camera and robot </xhtml>
+          </documentation>
+        </variable>
+        <variable name="c_ALARM_COUNT">
+          <type>
+            <INT />
+          </type>
+          <initialValue>
+            <simpleValue value="6" />
+          </initialValue>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> Alarms: index in Cell.Alarms[], see docs/alarm_list.md </xhtml>
+          </documentation>
+        </variable>
+        <variable name="c_ALM_ESTOP">
+          <type>
+            <INT />
+          </type>
+          <initialValue>
+            <simpleValue value="1" />
+          </initialValue>
+        </variable>
+        <variable name="c_ALM_LIDAR_FAULT">
+          <type>
+            <INT />
+          </type>
+          <initialValue>
+            <simpleValue value="2" />
+          </initialValue>
+        </variable>
+        <variable name="c_ALM_BRIDGE_COMM">
+          <type>
+            <INT />
+          </type>
+          <initialValue>
+            <simpleValue value="3" />
+          </initialValue>
+        </variable>
+        <variable name="c_ALM_CAMERA_COMM">
+          <type>
+            <INT />
+          </type>
+          <initialValue>
+            <simpleValue value="4" />
+          </initialValue>
+        </variable>
+        <variable name="c_ALM_ROBOT">
+          <type>
+            <INT />
+          </type>
+          <initialValue>
+            <simpleValue value="5" />
+          </initialValue>
+        </variable>
+        <variable name="c_ALM_PROTECTIVE_STOP">
+          <type>
+            <INT />
+          </type>
+          <initialValue>
+            <simpleValue value="6" />
+          </initialValue>
+        </variable>
+        <variable name="c_ALARM_PRIORITY">
+          <type>
+            <array>
+              <dimension lower="1" upper="6" />
+              <baseType>
+                <INT />
+              </baseType>
+            </array>
+          </type>
+          <initialValue>
+            <arrayValue>
+              <value>
+                <simpleValue value="1" />
+              </value>
+              <value>
+                <simpleValue value="1" />
+              </value>
+              <value>
+                <simpleValue value="2" />
+              </value>
+              <value>
+                <simpleValue value="2" />
+              </value>
+              <value>
+                <simpleValue value="2" />
+              </value>
+              <value>
+                <simpleValue value="3" />
+              </value>
+            </arrayValue>
+          </initialValue>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> 1 = highest priority </xhtml>
+          </documentation>
+        </variable>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml">(* =====================================================================
+   GVL_Const - constants of the sorting cell
+   ---------------------------------------------------------------------
+   States, zones and decisions are INT constants instead of ENUMs:
+   OPC UA clients see plain numbers and the code ports to Siemens TIA
+   Portal (no ENUM type there) without changes.
+   ===================================================================== *)
+VAR_GLOBAL CONSTANT
+    (* Cell states (Cell.Status.State) *)
+    c_STATE_IDLE            : INT := 0;
+    c_STATE_RUNNING         : INT := 1;
+    c_STATE_PAUSED          : INT := 2;
+    c_STATE_FAULT           : INT := 3;
+    c_STATE_MANUAL          : INT := 4;
+    c_STATE_ESTOP           : INT := 5;
+
+    (* LiDAR zone (Cell.Safety.Zone) *)
+    c_ZONE_CLEAR            : INT := 0;
+    c_ZONE_WARNING          : INT := 1;
+    c_ZONE_DANGER           : INT := 2;
+    c_ZONE_FAULT            : INT := 3;
+
+    (* Vision classes (Cell.Vision.ResultClass) - same ids as the YOLO model *)
+    c_CLASS_NONE            : INT := -1;     (* no part detected *)
+    c_CLASS_OK              : INT := 0;      (* 1 scratch, 2 color, 3 missing_pin = NOK *)
+
+    (* Sorting decision (Cell.Vision.LastDecision) *)
+    c_DECISION_NONE         : INT := 0;
+    c_DECISION_OK           : INT := 1;
+    c_DECISION_NOK          : INT := 2;
+
+    (* Fail-safe vision rule: OK only if the "ok" confidence is at least this
+       value (see docs/model_report.md, section 5) *)
+    c_OK_MIN_CONF           : REAL := 0.90;
+
+    (* Speeds as a factor of the nominal speed *)
+    c_WARN_SPEED_FACTOR     : REAL := 0.3;   (* person in the LiDAR warning field *)
+    c_MANUAL_SPEED_FACTOR   : REAL := 0.3;   (* conveyor jog in Manual *)
+
+    (* Timeouts *)
+    c_BRIDGE_TIMEOUT        : TIME := T#1S;  (* OPC UA bridge heartbeat *)
+    c_VISION_TIMEOUT        : TIME := T#2S;  (* vision service heartbeat *)
+    c_PICK_TIMEOUT          : TIME := T#15S; (* complete pick cycle *)
+
+    (* Part tracking queue between camera and robot *)
+    c_QUEUE_SIZE            : INT := 16;
+
+    (* Alarms: index in Cell.Alarms[], see docs/alarm_list.md *)
+    c_ALARM_COUNT           : INT := 6;
+    c_ALM_ESTOP             : INT := 1;
+    c_ALM_LIDAR_FAULT       : INT := 2;
+    c_ALM_BRIDGE_COMM       : INT := 3;
+    c_ALM_CAMERA_COMM       : INT := 4;
+    c_ALM_ROBOT             : INT := 5;
+    c_ALM_PROTECTIVE_STOP   : INT := 6;
+    (* 1 = highest priority *)
+    c_ALARM_PRIORITY        : ARRAY[1..6] OF INT := [1, 1, 2, 2, 2, 3];
+END_VAR
+</xhtml>
+            </InterfaceAsPlainText>
+          </data>
+        </addData>
+        <documentation>
+          <xhtml xmlns="http://www.w3.org/1999/xhtml"> =====================================================================
+   GVL_Const - constants of the sorting cell
+   ---------------------------------------------------------------------
+   States, zones and decisions are INT constants instead of ENUMs:
+   OPC UA clients see plain numbers and the code ports to Siemens TIA
+   Portal (no ENUM type there) without changes.
+   ===================================================================== </xhtml>
+        </documentation>
+      </globalVars>
+    </data>
+  </addData>
+</project>

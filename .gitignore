@@ -14,3 +14,16 @@ ai/datasets/
 ai/runs/
 *.pt
 !ai/models/best.pt
+
+# CODESYS generated / user-specific files (the .project itself is kept)
+plc/codesys/*.opt
+plc/codesys/*.~u
+plc/codesys/*.bootinfo
+plc/codesys/*.bootinfo_guids
+plc/codesys/*.Device.Application.xml
+plc/codesys/*.compileinfo
+plc/codesys/*.precompilecache
+plc/codesys/*.backup
+
+# OPC UA client certificate + private key (generated locally)
+bridge/certs/

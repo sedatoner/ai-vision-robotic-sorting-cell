@@ -96,6 +96,33 @@ human:
   auto_dwell_s: 6.0         # dwell time per position in --auto mode
 
 # ---------------------------------------------------------------------------
+# OPC UA connection to the CODESYS PLC (tags: docs/tag_list.md)
+# The password is NOT stored here: set the environment variable named in
+# password_env (e.g. PowerShell:  $env:CELL_OPCUA_PASSWORD = "...").
+# ---------------------------------------------------------------------------
+opcua:
+  # 127.0.0.1, not "localhost": Windows resolves localhost to IPv6 ::1 first,
+  # where the OPC Foundation Local Discovery Server (opcualds) listens on 4840.
+  # CODESYS listens on IPv4 only.
+  endpoint: "opc.tcp://127.0.0.1:4840"
+  # CODESYS SP22 with a server certificate only offers signed + encrypted
+  # channels. The client creates its own self-signed certificate on first
+  # connect; trust it once in CODESYS (Security Screen > Quarantined -> Trusted).
+  security_policy: "Basic256Sha256"
+  security_mode: "SignAndEncrypt"
+  client_cert: bridge/certs/client_cert.der      # relative to the repo root, not in git
+  client_key: bridge/certs/client_key.pem
+  application_uri: "urn:sorting-cell:bridge"
+  username: "sedat"                    # CODESYS device user
+  password_env: "CELL_OPCUA_PASSWORD"
+  # Node id string = node_prefix + short tag name, e.g.
+  # "Cell.Status.State" -> "|var|CODESYS Control Win V3 x64.Application.Cell.Status.State"
+  # (the namespace index is found at connect time)
+  node_prefix: "|var|CODESYS Control Win V3 x64.Application."
+  timeout_s: 4.0
+  heartbeat_period_s: 0.1              # bridge -> PLC heartbeat (PLC timeout 1 s)
+
+# ---------------------------------------------------------------------------
 # Stage 2: synthetic dataset (webots/worlds/dataset_gen.wbt)
 # ---------------------------------------------------------------------------
 dataset:
