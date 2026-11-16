@@ -101,6 +101,10 @@ class Conveyor:
             self.apply_command()
             state = self.read_photo_eyes()
             now = time.monotonic()
+            for key, value in state.items():
+                if last_state and value != last_state.get(key):
+                    log.info("Photo eye %s %s (t=%.2f s)", key, "ON" if value else "off",
+                             self.robot.getTime())
             if state != last_state or now - last_sent >= self.state_period:
                 self.link.publish(CONVEYOR_STATE, state)
                 last_state, last_sent = state, now

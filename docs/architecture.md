@@ -5,9 +5,9 @@ flowchart LR
     subgraph Webots["Webots (simulation)"]
         CONV[conveyor_controller<br/>belt + photo eyes]
         CAM[vision_camera<br/>JPEG stream]
-        SUP[cell_supervisor<br/>parts, stats, robot stub]
+        SUP[cell_supervisor<br/>parts, stats]
         LID[safety_scanner<br/>LiDAR - stage 6]
-        UR[ur5e_controller<br/>robot - stage 5]
+        UR[ur5e_controller<br/>pick program, IK,<br/>pick camera]
     end
     VIS[vision service<br/>YOLO11n, CPU]
     BR[bridge<br/>ZeroMQ <-> OPC UA]
@@ -15,9 +15,10 @@ flowchart LR
     WEB[web panel - stage 7]
 
     CONV -- conveyor.state --> BR
-    SUP -- robot.state / sim.stats --> BR
+    SUP -- sim.stats --> BR
+    UR -- robot.state --> BR
     BR -- cmd.conveyor / cmd.robot --> CONV
-    BR -- cmd.robot --> SUP
+    BR -- cmd.robot --> UR
     CAM -- frames --> VIS
     BR -- cmd.inspect --> VIS
     VIS -- vision.result / heartbeat --> BR
@@ -52,3 +53,42 @@ flowchart LR
   * No vision result → the PLC rejects the part.
 * **Timing:** Webots runs in real-time mode because the PLC runs on wall-clock
   time.
+
+## Robot (stage 5)
+
+The PLC decides *when* a part is picked (`Cell.Robot.PickCmd`); the robot
+program decides *how*, like a real robot controller. `ur5e_controller` is thin
+Webots glue around three pure modules in `webots/lib`, each unit tested:
+
+| Module | Role |
+|---|---|
+| `pick_program.py` | Handshake (PickCmd → Busy → Done / Error) and step sequence: locate → approach → descend → grasp → lift → transfer → release → return |
+| `arm_motion.py` | `move_joint` (movej) and `move_linear` (movel) with a cosine speed profile. The PLC speed factor scales the path speed; 0 freezes the arm on its path |
+| `ur5e_kinematics.py` | Forward kinematics from the UR5e.proto geometry and a geometric IK for a vertical tool: pan angle + planar 2-link arm + wrist keeps the tool down |
+| `part_locator.py` | Pick camera: brightness threshold → contour centroid → ray / plane intersection at the part's top face |
+
+* **Eye-in-hand pick camera.** The camera sits beside the suction tool, and the
+  home pose holds it above the pick position. Its pose comes from the same
+  forward kinematics as the tool, so camera and tool share one calibration.
+  The Webots camera has to belong to the robot that reads it. A fixed camera
+  would need one more controller process.
+* **Why the robot looks again.** Parts arrive with ±4 cm lateral offset and any
+  yaw, but the vacuum tolerance is 1.5 cm. Measuring at the pick position
+  avoids carrying coordinates from the inspection camera through a FIFO.
+* **Aborts.** When PickCmd drops before the part is held, the arm retracts
+  straight up and the part stays on the belt, as the PLC assumes. When the
+  part is already held, the arm finishes placing it, and the next PickCmd for
+  that part gets Done at once.
+* **Fail-safe.** No fresh `cmd.robot` → speed factor 0 → the arm freezes.
+  The robot also only homes after start-up once the PLC allows motion.
+* **Cycle time.** About 4.2 s at 100 %, about 14 s at 30 % (LiDAR warning zone).
+  The PLC pick timeout is 15 s. Stage 6 checks this margin.
+* **Part tracking during a pick (fix after the first robot test).** In the
+  first robot test the next OK part was sorted out. Two causes were found and
+  fixed. (1) The pick photo eye can flicker while the robot grips the part
+  that sits just inside the beam. Every extra rising edge popped the next
+  part's decision and shifted the FIFO by one. `FB_PartTracking` now ignores
+  pick-eye edges while a part is held or the robot is active, and counts them
+  in `Cell.Vision.IgnoredPickEdges`. (2) The joint move to a low place pose
+  dipped to belt height downstream of the pick point. A unit test now checks
+  the clearance over the belt.

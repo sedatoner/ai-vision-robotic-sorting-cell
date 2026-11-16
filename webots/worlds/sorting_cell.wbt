@@ -84,8 +84,29 @@ UR5e {
   translation 0.5 -0.5 0.75
   name "ur5e"
   controller "ur5e_controller"
-  controllerArgs [ "--demo" ]          # stage 1 only: joint-space test motion
   toolSlot [
+    # Pick camera beside the suction tool (eye-in-hand), looking along the
+    # toolSlot +y axis (down in the home pose). Mount offset = config.yaml
+    # robot.pick_camera.mount_xyz; x-axis (view direction) rotated onto +y.
+    Camera {
+      translation 0.07 0.02 0
+      rotation 0 0 1 1.5708
+      name "pick_camera"
+      width 320
+      height 240
+      fieldOfView 0.9
+      children [
+        Pose {
+          translation -0.025 0 0
+          children [
+            Shape {
+              appearance PBRAppearance { baseColor 0.1 0.1 0.1 roughness 0.4 metalness 0.5 }
+              geometry Box { size 0.04 0.04 0.04 }
+            }
+          ]
+        }
+      ]
+    }
     # The toolSlot frame's +y axis points out of the flange.
     # The Connector's x-axis is its connection axis, so rotate x -> +y.
     Connector {

@@ -27,3 +27,4 @@ plc/codesys/*.backup
 
 # OPC UA client certificate + private key (generated locally)
 bridge/certs/
+logs/

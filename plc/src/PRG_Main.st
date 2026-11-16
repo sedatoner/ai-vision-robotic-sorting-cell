@@ -58,7 +58,8 @@ s_Tracking(i_PeCamera := Cell.Conveyor.PhotoEyeCamera,
            i_PePick := Cell.Conveyor.PhotoEyePick,
            i_ResultId := Cell.Vision.ResultId,
            i_ResultIsNok := s_Decision.o_IsNok,
-           i_PickDone := s_Robot.o_PickDone);   (* pulse from the previous cycle *)
+           i_PickDone := s_Robot.o_PickDone,    (* pulse from the previous cycle *)
+           i_PickActive := s_Robot.o_Active);   (* previous cycle *)
 
 (* ---- 4. LiDAR safety --------------------------------------------- *)
 s_Safety(i_WarnFieldFree := Cell.Safety.WarnFieldFree,
@@ -137,6 +138,7 @@ Cell.Vision.OkCount := s_Tracking.o_OkCount;
 Cell.Vision.NokCount := s_Tracking.o_NokCount;
 Cell.Vision.QueueCount := s_Tracking.o_QueueCount;
 Cell.Vision.MissingResults := s_Tracking.o_MissingResults;
+Cell.Vision.IgnoredPickEdges := s_Tracking.o_IgnoredPickEdges;
 
 Cell.Safety.Zone := s_Safety.o_Zone;
 Cell.Safety.SpeedFactor := s_Safety.o_SpeedFactor;

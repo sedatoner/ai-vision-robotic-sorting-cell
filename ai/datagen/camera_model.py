@@ -48,6 +48,29 @@ class PinholeCamera:
         return np.stack([u, v], axis=1)
 
 
+    def pixel_ray(self, u: float, v: float) -> np.ndarray:
+        """Unit-depth viewing ray (camera frame) through pixel (u, v); inverse of project()."""
+        f = self.focal_px
+        return np.array([1.0, (self.width / 2.0 - u) / f, (self.height / 2.0 - v) / f])
+
+
+def pixel_to_plane(camera: PinholeCamera, u: float, v: float,
+                   cam_position: Sequence[float], cam_rotation: np.ndarray,
+                   plane_z: float) -> np.ndarray:
+    """World point where the ray through pixel (u, v) meets the plane z = plane_z.
+
+    Used by the robot's pick camera to turn a part centroid into a target.
+    """
+    direction = cam_rotation @ camera.pixel_ray(u, v)
+    if abs(direction[2]) < 1e-9:
+        raise ValueError("viewing ray parallel to the plane")
+    origin = np.asarray(cam_position, dtype=float)
+    distance = (plane_z - origin[2]) / direction[2]
+    if distance <= 0:
+        raise ValueError("plane behind the camera")
+    return origin + distance * direction
+
+
 def rotation_matrix(orientation: Sequence[float]) -> np.ndarray:
     """Turn Webots' 9-element row-major orientation into a 3x3 matrix."""
     return np.asarray(orientation, dtype=float).reshape(3, 3)

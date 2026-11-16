@@ -65,3 +65,14 @@ The robot and the LiDAR are stubs in this stage (`bridge.stubs` in `config.yaml`
 * Stopping Webots afterwards put the PLC into Fault (alarm 4, no camera frames, so no vision
   heartbeat). This is the expected fail-safe reaction.
 * B4–B6 were not run separately.
+
+## Robot (stage 5), Webots + PLC + `run_cell.py`, `bridge.stubs.robot: false`
+
+| # | Scenario | Steps | Expected |
+|---|---|---|---|
+| R1 | Homing | Start everything, `plc_cmd.py reset start` | UR5e moves from the zero pose to home (camera above the pick point), log `Robot step homing -> idle` |
+| R2 | NOK pick | Defective part reaches the pick photo eye | Belt stops, log `Part located at x=… y=…`, the part is carried into the red bin, belt restarts, supervisor `nok_rejected`, `Cell.Robot.PickCount` +1 |
+| R3 | OK part | OK part passes | Robot does not move, part goes to the OK bin |
+| R4 | Long run | 20+ parts | Sorting accuracy 100 %, no robot alarm, no `no part found` images in `logs/pick_camera` |
+| R5 | Stop during a pick | `plc_cmd.py stop` while the robot moves | PLC Paused, the robot finishes the current pick (enable is kept while active), then the belt stays stopped. The abort path (PickCmd drop) is tested with the protective stop in stage 6 |
+| R6 | Bridge lost | Ctrl+C on `run_cell.py` during a pick | Arm freezes within 0.5 s, PLC Fault |

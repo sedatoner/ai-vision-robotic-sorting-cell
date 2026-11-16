@@ -92,7 +92,7 @@ class CellSupervisor:
         cfg = load_config()
         self.p_cfg = cfg["products"]
         self.belt_top_z = cfg["layout"]["belt_top_z"]
-        self.reject_bin_xy = tuple(cfg["robot_stub"]["reject_drop_xyz"][:2])
+        self.reject_bin_xy = tuple(cfg["layout"]["reject_bin_xy"])
         self.belt_end_x = cfg["layout"]["belt_length"] / 2
         self.rng = random.Random(self.p_cfg["seed"])
         self.root_children = self.robot.getRoot().getField("children")

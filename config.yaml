@@ -18,6 +18,8 @@ layout:
   belt_width: 0.30
   camera_x: -0.60           # vision station (camera optical axis)
   pick_x: 0.50              # robot pick position (photo eye)
+  part_size_m: [0.08, 0.08, 0.015]   # PinPlate body (webots/protos/PinPlate.proto)
+  reject_bin_xy: [0.95, -0.60]       # centre of the reject bin
 
 conveyor:
   nominal_speed_mps: 0.15   # belt speed at 100 %
@@ -48,28 +50,29 @@ products:
     - [0.45, 0.45, 0.45]
 
 robot:
-  # Home pose: tool pointing down, arm clear of the conveyor [rad]
-  home_pose:
-    shoulder_pan_joint: 1.5708
-    shoulder_lift_joint: -1.5708
-    elbow_joint: 1.5708
-    wrist_1_joint: -1.5708
-    wrist_2_joint: -1.5708
-    wrist_3_joint: 0.0
-  joint_speed_rad_s: 1.0
-  position_tolerance_rad: 0.01
-  # Stage 1 test motion (controller arg --demo): home -> towards reject bin -> home.
-  # At zero angles the UR5e arm points along +x of its base, so pan = 90 deg
-  # points at the conveyor. Keeping lift + elbow + wrist_1 = -90 deg keeps the
-  # tool vertical (pointing down).
-  demo_pose:
-    shoulder_pan_joint: -0.2
-    shoulder_lift_joint: -1.2
-    elbow_joint: 1.6
-    wrist_1_joint: -1.9708
-    wrist_2_joint: -1.5708
-    wrist_3_joint: 0.0
-  demo_dwell_s: 1.0
+  # Webots UR5e node "translation" (base frame = world frame shifted, not rotated)
+  base_xyz: [0.50, -0.50, 0.75]
+  tool_length: 0.08         # toolSlot -> suction point (vacuum Connector translation)
+  max_joint_speed_rad_s: 2.5   # peak joint speed of movej (UR5e limit 3.14)
+  linear_speed_mps: 0.30    # peak tool speed of movel
+  # Poses in world coordinates; home = pick camera centred above the pick point
+  view_height: 0.20         # suction point above the part top in the home pose
+  approach_height: 0.10     # pre-grasp height above the part top
+  grasp_gap: 0.003          # suction point above the part top when gripping
+  # Above the reject bin. High on purpose: a joint move from the pick point to a
+  # low target dips to belt height and sweeps parts off the belt
+  # (tests/test_ur5e_kinematics.py checks the clearance).
+  place_xyz: [0.95, -0.60, 0.90]
+  settle_time_s: 0.2        # wait after PickCmd before the picture is taken
+  grip_timeout_s: 0.5       # vacuum must lock within this time
+  release_time_s: 0.3
+  pick_camera:
+    device: "pick_camera"
+    mount_xyz: [0.07, 0.02, 0.0]   # in the toolSlot frame; must match the world file
+    value_threshold: 70     # 0..255: max colour channel above this = part (belt is dark)
+    area_ratio: [0.5, 2.0]  # accepted blob area / expected area of one part
+    search_radius_m: 0.10   # ignore blobs farther than this from the pick point
+    debug_dir: logs/pick_camera   # images where no part was found
 
 vision:
   log_period_s: 2.0
@@ -145,7 +148,7 @@ bridge:
   estop_ok: true            # virtual E-Stop (web panel button in stage 7)
   # Stand-ins until the real parts are connected (set false in stage 5 / 6)
   stubs:
-    robot: true             # cell_supervisor moves NOK parts into the reject bin
+    robot: false            # true = cell_supervisor teleports NOK parts (stage 4 stand-in)
     lidar: true             # bridge reports both LiDAR fields free + scanner OK
 
 vision_service:
@@ -155,7 +158,7 @@ vision_service:
 robot_stub:
   pick_duration_s: 1.5
   pick_zone_x: [0.35, 0.65] # product centre x range at the pick photo eye
-  reject_drop_xyz: [0.95, -0.60, 0.45]   # above the reject bin
+  reject_drop_xyz: [0.95, -0.60, 0.45]   # above the reject bin (stub only)
 
 # ---------------------------------------------------------------------------
 # Stage 2: synthetic dataset (webots/worlds/dataset_gen.wbt)

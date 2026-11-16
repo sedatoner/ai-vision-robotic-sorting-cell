@@ -12,5 +12,6 @@ STRUCT
     NokCount         : DINT;        (* Out: parts classified NOK *)
     QueueCount       : INT;         (* Out: parts between camera and robot *)
     MissingResults   : DINT;        (* Out: parts that passed the camera without a result *)
+    IgnoredPickEdges : DINT;        (* Out: pick-eye edges ignored during a pick *)
 END_STRUCT
 END_TYPE

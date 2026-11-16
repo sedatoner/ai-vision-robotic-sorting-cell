@@ -38,6 +38,7 @@ Symbol Configuration.
 | `Cell.Vision.NokCount` | DINT | Out | Parts classified NOK |
 | `Cell.Vision.QueueCount` | INT | Out | Parts between the camera and the robot |
 | `Cell.Vision.MissingResults` | DINT | Out | Parts that passed the camera without a result (rejected) |
+| `Cell.Vision.IgnoredPickEdges` | DINT | Out | Pick photo eye edges ignored while a part is held for the robot (diagnostics) |
 
 ## Cell.Robot
 

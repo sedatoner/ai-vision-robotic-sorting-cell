@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <project xmlns="http://www.plcopen.org/xml/tc6_0200">
-  <fileHeader companyName="" productName="CODESYS" productVersion="CODESYS V3.5 SP22 Patch 4" creationDateTime="2026-11-16T19:32:33.7816846" />
-  <contentHeader name="SortingCell.project" modificationDateTime="2026-11-16T19:24:51.9303194">
+  <fileHeader companyName="" productName="CODESYS" productVersion="CODESYS V3.5 SP22 Patch 4" creationDateTime="2026-11-17T02:06:08.120018" />
+  <contentHeader name="SortingCell.project" modificationDateTime="2026-11-17T00:24:35.0607898">
     <coordinateInfo>
       <fbd>
         <scaling x="1" y="1" />
@@ -587,6 +587,14 @@ END_TYPE
                 <xhtml xmlns="http://www.w3.org/1999/xhtml"> Out: parts that passed the camera without a result </xhtml>
               </documentation>
             </variable>
+            <variable name="IgnoredPickEdges">
+              <type>
+                <DINT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Out: pick-eye edges ignored during a pick </xhtml>
+              </documentation>
+            </variable>
           </struct>
         </baseType>
         <addData>
@@ -606,6 +614,7 @@ STRUCT
     NokCount         : DINT;        (* Out: parts classified NOK *)
     QueueCount       : INT;         (* Out: parts between camera and robot *)
     MissingResults   : DINT;        (* Out: parts that passed the camera without a result *)
+    IgnoredPickEdges : DINT;        (* Out: pick-eye edges ignored during a pick *)
 END_STRUCT
 END_TYPE
 </xhtml>
@@ -1977,6 +1986,14 @@ END_VAR</xhtml>
                 <xhtml xmlns="http://www.w3.org/1999/xhtml"> robot removed the NOK part </xhtml>
               </documentation>
             </variable>
+            <variable name="i_PickActive">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> robot pick sequence running </xhtml>
+              </documentation>
+            </variable>
             <addData>
               <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
                 <InterfaceAsPlainText>
@@ -1990,6 +2007,11 @@ END_VAR</xhtml>
    * a part arriving at the pick photo eye pops the oldest decision;
      NOK (or an empty queue = unknown part) sets o_NokAtPick,
    * i_PickDone (robot finished) clears o_NokAtPick.
+   Pick-eye edges while a NOK part is held at the eye or the robot is
+   active are ignored (counted in o_IgnoredPickEdges): no new part can
+   arrive then, because the belt is stopped. Without this, a part that
+   flickers in the beam while the robot grips it would pop the next
+   part's decision and shift the whole FIFO by one.
    Only one result is accepted per part (between two camera edges).
    ===================================================================== *)
 FUNCTION_BLOCK FB_PartTracking
@@ -1999,6 +2021,7 @@ VAR_INPUT
     i_ResultId      : DINT;         (* incremented by the bridge per result *)
     i_ResultIsNok   : BOOL;         (* decision for the current result *)
     i_PickDone      : BOOL;         (* robot removed the NOK part *)
+    i_PickActive    : BOOL;         (* robot pick sequence running *)
 END_VAR
 VAR_OUTPUT
     o_NokAtPick     : BOOL;         (* NOK part waiting at the pick position *)
@@ -2007,6 +2030,7 @@ VAR_OUTPUT
     o_NokCount      : DINT;
     o_MissingResults: DINT;
     o_Overflow      : BOOL;         (* more parts than c_QUEUE_SIZE *)
+    o_IgnoredPickEdges : DINT;      (* pick-eye edges ignored during a pick *)
 END_VAR
 VAR
     s_Queue         : ARRAY[0..15] OF BOOL;     (* 0..c_QUEUE_SIZE-1, TRUE = NOK *)
@@ -2063,6 +2087,14 @@ END_VAR</xhtml>
                 <xhtml xmlns="http://www.w3.org/1999/xhtml"> more parts than c_QUEUE_SIZE </xhtml>
               </documentation>
             </variable>
+            <variable name="o_IgnoredPickEdges">
+              <type>
+                <DINT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> pick-eye edges ignored during a pick </xhtml>
+              </documentation>
+            </variable>
             <addData>
               <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
                 <InterfaceAsPlainText>
@@ -2076,6 +2108,11 @@ END_VAR</xhtml>
    * a part arriving at the pick photo eye pops the oldest decision;
      NOK (or an empty queue = unknown part) sets o_NokAtPick,
    * i_PickDone (robot finished) clears o_NokAtPick.
+   Pick-eye edges while a NOK part is held at the eye or the robot is
+   active are ignored (counted in o_IgnoredPickEdges): no new part can
+   arrive then, because the belt is stopped. Without this, a part that
+   flickers in the beam while the robot grips it would pop the next
+   part's decision and shift the whole FIFO by one.
    Only one result is accepted per part (between two camera edges).
    ===================================================================== *)
 FUNCTION_BLOCK FB_PartTracking
@@ -2085,6 +2122,7 @@ VAR_INPUT
     i_ResultId      : DINT;         (* incremented by the bridge per result *)
     i_ResultIsNok   : BOOL;         (* decision for the current result *)
     i_PickDone      : BOOL;         (* robot removed the NOK part *)
+    i_PickActive    : BOOL;         (* robot pick sequence running *)
 END_VAR
 VAR_OUTPUT
     o_NokAtPick     : BOOL;         (* NOK part waiting at the pick position *)
@@ -2093,6 +2131,7 @@ VAR_OUTPUT
     o_NokCount      : DINT;
     o_MissingResults: DINT;
     o_Overflow      : BOOL;         (* more parts than c_QUEUE_SIZE *)
+    o_IgnoredPickEdges : DINT;      (* pick-eye edges ignored during a pick *)
 END_VAR
 VAR
     s_Queue         : ARRAY[0..15] OF BOOL;     (* 0..c_QUEUE_SIZE-1, TRUE = NOK *)
@@ -2172,6 +2211,11 @@ END_VAR</xhtml>
    * a part arriving at the pick photo eye pops the oldest decision;
      NOK (or an empty queue = unknown part) sets o_NokAtPick,
    * i_PickDone (robot finished) clears o_NokAtPick.
+   Pick-eye edges while a NOK part is held at the eye or the robot is
+   active are ignored (counted in o_IgnoredPickEdges): no new part can
+   arrive then, because the belt is stopped. Without this, a part that
+   flickers in the beam while the robot grips it would pop the next
+   part's decision and shift the whole FIFO by one.
    Only one result is accepted per part (between two camera edges).
    ===================================================================== *)
 FUNCTION_BLOCK FB_PartTracking
@@ -2181,6 +2225,7 @@ VAR_INPUT
     i_ResultId      : DINT;         (* incremented by the bridge per result *)
     i_ResultIsNok   : BOOL;         (* decision for the current result *)
     i_PickDone      : BOOL;         (* robot removed the NOK part *)
+    i_PickActive    : BOOL;         (* robot pick sequence running *)
 END_VAR
 VAR_OUTPUT
     o_NokAtPick     : BOOL;         (* NOK part waiting at the pick position *)
@@ -2189,6 +2234,7 @@ VAR_OUTPUT
     o_NokCount      : DINT;
     o_MissingResults: DINT;
     o_Overflow      : BOOL;         (* more parts than c_QUEUE_SIZE *)
+    o_IgnoredPickEdges : DINT;      (* pick-eye edges ignored during a pick *)
 END_VAR
 VAR
     s_Queue         : ARRAY[0..15] OF BOOL;     (* 0..c_QUEUE_SIZE-1, TRUE = NOK *)
@@ -2237,6 +2283,11 @@ END_VAR</xhtml>
    * a part arriving at the pick photo eye pops the oldest decision;
      NOK (or an empty queue = unknown part) sets o_NokAtPick,
    * i_PickDone (robot finished) clears o_NokAtPick.
+   Pick-eye edges while a NOK part is held at the eye or the robot is
+   active are ignored (counted in o_IgnoredPickEdges): no new part can
+   arrive then, because the belt is stopped. Without this, a part that
+   flickers in the beam while the robot grips it would pop the next
+   part's decision and shift the whole FIFO by one.
    Only one result is accepted per part (between two camera edges).
    ===================================================================== *)
 FUNCTION_BLOCK FB_PartTracking
@@ -2246,6 +2297,7 @@ VAR_INPUT
     i_ResultId      : DINT;         (* incremented by the bridge per result *)
     i_ResultIsNok   : BOOL;         (* decision for the current result *)
     i_PickDone      : BOOL;         (* robot removed the NOK part *)
+    i_PickActive    : BOOL;         (* robot pick sequence running *)
 END_VAR
 VAR_OUTPUT
     o_NokAtPick     : BOOL;         (* NOK part waiting at the pick position *)
@@ -2254,6 +2306,7 @@ VAR_OUTPUT
     o_NokCount      : DINT;
     o_MissingResults: DINT;
     o_Overflow      : BOOL;         (* more parts than c_QUEUE_SIZE *)
+    o_IgnoredPickEdges : DINT;      (* pick-eye edges ignored during a pick *)
 END_VAR
 VAR
     s_Queue         : ARRAY[0..15] OF BOOL;     (* 0..c_QUEUE_SIZE-1, TRUE = NOK *)
@@ -2284,6 +2337,11 @@ END_VAR</xhtml>
    * a part arriving at the pick photo eye pops the oldest decision;
      NOK (or an empty queue = unknown part) sets o_NokAtPick,
    * i_PickDone (robot finished) clears o_NokAtPick.
+   Pick-eye edges while a NOK part is held at the eye or the robot is
+   active are ignored (counted in o_IgnoredPickEdges): no new part can
+   arrive then, because the belt is stopped. Without this, a part that
+   flickers in the beam while the robot grips it would pop the next
+   part's decision and shift the whole FIFO by one.
    Only one result is accepted per part (between two camera edges).
    ===================================================================== </xhtml>
           </documentation>
@@ -2328,7 +2386,9 @@ END_IF
 
 (* 3. Part at the pick position -&gt; oldest decision *)
 s_PickRise(CLK := i_PePick);
-IF s_PickRise.Q THEN
+IF s_PickRise.Q AND (o_NokAtPick OR i_PickActive) THEN
+    o_IgnoredPickEdges := o_IgnoredPickEdges + 1;
+ELSIF s_PickRise.Q THEN
     IF s_Count &gt; 0 THEN
         v_PopNok := s_Queue[s_Head];
         s_Head := (s_Head + 1) MOD c_QUEUE_SIZE;
@@ -2362,6 +2422,11 @@ o_QueueCount := s_Count;
    * a part arriving at the pick photo eye pops the oldest decision;
      NOK (or an empty queue = unknown part) sets o_NokAtPick,
    * i_PickDone (robot finished) clears o_NokAtPick.
+   Pick-eye edges while a NOK part is held at the eye or the robot is
+   active are ignored (counted in o_IgnoredPickEdges): no new part can
+   arrive then, because the belt is stopped. Without this, a part that
+   flickers in the beam while the robot grips it would pop the next
+   part's decision and shift the whole FIFO by one.
    Only one result is accepted per part (between two camera edges).
    ===================================================================== *)
 FUNCTION_BLOCK FB_PartTracking
@@ -2371,6 +2436,7 @@ VAR_INPUT
     i_ResultId      : DINT;         (* incremented by the bridge per result *)
     i_ResultIsNok   : BOOL;         (* decision for the current result *)
     i_PickDone      : BOOL;         (* robot removed the NOK part *)
+    i_PickActive    : BOOL;         (* robot pick sequence running *)
 END_VAR
 VAR_OUTPUT
     o_NokAtPick     : BOOL;         (* NOK part waiting at the pick position *)
@@ -2379,6 +2445,7 @@ VAR_OUTPUT
     o_NokCount      : DINT;
     o_MissingResults: DINT;
     o_Overflow      : BOOL;         (* more parts than c_QUEUE_SIZE *)
+    o_IgnoredPickEdges : DINT;      (* pick-eye edges ignored during a pick *)
 END_VAR
 VAR
     s_Queue         : ARRAY[0..15] OF BOOL;     (* 0..c_QUEUE_SIZE-1, TRUE = NOK *)
@@ -3124,7 +3191,8 @@ s_Tracking(i_PeCamera := Cell.Conveyor.PhotoEyeCamera,
            i_PePick := Cell.Conveyor.PhotoEyePick,
            i_ResultId := Cell.Vision.ResultId,
            i_ResultIsNok := s_Decision.o_IsNok,
-           i_PickDone := s_Robot.o_PickDone);   (* pulse from the previous cycle *)
+           i_PickDone := s_Robot.o_PickDone,    (* pulse from the previous cycle *)
+           i_PickActive := s_Robot.o_Active);   (* previous cycle *)
 
 (* ---- 4. LiDAR safety --------------------------------------------- *)
 s_Safety(i_WarnFieldFree := Cell.Safety.WarnFieldFree,
@@ -3203,6 +3271,7 @@ Cell.Vision.OkCount := s_Tracking.o_OkCount;
 Cell.Vision.NokCount := s_Tracking.o_NokCount;
 Cell.Vision.QueueCount := s_Tracking.o_QueueCount;
 Cell.Vision.MissingResults := s_Tracking.o_MissingResults;
+Cell.Vision.IgnoredPickEdges := s_Tracking.o_IgnoredPickEdges;
 
 Cell.Safety.Zone := s_Safety.o_Zone;
 Cell.Safety.SpeedFactor := s_Safety.o_SpeedFactor;

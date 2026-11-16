@@ -8,6 +8,11 @@
    * a part arriving at the pick photo eye pops the oldest decision;
      NOK (or an empty queue = unknown part) sets o_NokAtPick,
    * i_PickDone (robot finished) clears o_NokAtPick.
+   Pick-eye edges while a NOK part is held at the eye or the robot is
+   active are ignored (counted in o_IgnoredPickEdges): no new part can
+   arrive then, because the belt is stopped. Without this, a part that
+   flickers in the beam while the robot grips it would pop the next
+   part's decision and shift the whole FIFO by one.
    Only one result is accepted per part (between two camera edges).
    ===================================================================== *)
 FUNCTION_BLOCK FB_PartTracking
@@ -17,6 +22,7 @@ VAR_INPUT
     i_ResultId      : DINT;         (* incremented by the bridge per result *)
     i_ResultIsNok   : BOOL;         (* decision for the current result *)
     i_PickDone      : BOOL;         (* robot removed the NOK part *)
+    i_PickActive    : BOOL;         (* robot pick sequence running *)
 END_VAR
 VAR_OUTPUT
     o_NokAtPick     : BOOL;         (* NOK part waiting at the pick position *)
@@ -25,6 +31,7 @@ VAR_OUTPUT
     o_NokCount      : DINT;
     o_MissingResults: DINT;
     o_Overflow      : BOOL;         (* more parts than c_QUEUE_SIZE *)
+    o_IgnoredPickEdges : DINT;      (* pick-eye edges ignored during a pick *)
 END_VAR
 VAR
     s_Queue         : ARRAY[0..15] OF BOOL;     (* 0..c_QUEUE_SIZE-1, TRUE = NOK *)
@@ -79,7 +86,9 @@ END_IF
 
 (* 3. Part at the pick position -> oldest decision *)
 s_PickRise(CLK := i_PePick);
-IF s_PickRise.Q THEN
+IF s_PickRise.Q AND (o_NokAtPick OR i_PickActive) THEN
+    o_IgnoredPickEdges := o_IgnoredPickEdges + 1;
+ELSIF s_PickRise.Q THEN
     IF s_Count > 0 THEN
         v_PopNok := s_Queue[s_Head];
         s_Head := (s_Head + 1) MOD c_QUEUE_SIZE;

@@ -26,7 +26,8 @@ from sim_config import load_config  # noqa: E402
 BUTTONS = {"start": "Start", "stop": "Stop", "reset": "Reset", "manualpick": "ManualPick"}
 STATUS_TAGS = ("Status.StateText", "Status.ReadyToStart", "Status.ActiveAlarms",
                "Comm.BridgeOk", "Vision.ServiceOk", "Vision.OkCount", "Vision.NokCount",
-               "Robot.PickCount", "Conveyor.SpeedPercent")
+               "Robot.PickCount", "Vision.QueueCount", "Vision.IgnoredPickEdges",
+               "Conveyor.SpeedPercent")
 
 
 async def main(args: list[str]) -> int:
