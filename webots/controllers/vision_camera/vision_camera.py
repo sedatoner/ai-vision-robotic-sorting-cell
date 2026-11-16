@@ -1,47 +1,72 @@
-"""Vision station controller: enables the overhead camera.
+"""Vision station controller: streams the overhead camera as JPEG frames.
 
-Stage 1: only checks that the camera and its Recognition node work and logs
-what the camera sees. Stage 2 adds dataset generation, stage 4 forwards the
-images to the YOLO inference service.
+The frames are published on the ``camera_frames`` socket (this controller
+binds it). The vision service takes the newest frame when the bridge asks
+for an inspection; the web panel (stage 7) shows the same stream. The
+controller does no image processing itself, so the simulation is never
+blocked by YOLO.
 """
 
 from __future__ import annotations
 
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))   # repo root (bridge.protocol)
 
+import cv2  # noqa: E402
+import numpy as np  # noqa: E402
+import zmq  # noqa: E402
 from controller import Robot  # noqa: E402  (Webots module)
 
+from bridge.protocol import FRAME, encode  # noqa: E402
 from sim_config import load_config, setup_logging  # noqa: E402
 
 log = setup_logging("vision")
 
 
 def main() -> None:
+    cfg = load_config()
+    stream = cfg["camera_stream"]
     robot = Robot()
     time_step = int(robot.getBasicTimeStep())
-    log_period = load_config()["vision"]["log_period_s"]
 
     camera = robot.getDevice("camera")
-    camera.enable(time_step * 4)               # ~15 fps is enough for inspection
-    camera.recognitionEnable(time_step * 4)
-    log.info("Camera %dx%d, FOV %.2f rad", camera.getWidth(), camera.getHeight(),
-             camera.getFov())
+    camera.enable(time_step * 2)
+    width, height = camera.getWidth(), camera.getHeight()
 
-    next_log = 0.0
+    pub = zmq.Context.instance().socket(zmq.PUB)
+    pub.setsockopt(zmq.LINGER, 0)
+    pub.setsockopt(zmq.SNDHWM, 2)            # never queue old frames
+    pub.bind(cfg["link"]["camera_frames"])
+    log.info("Camera %dx%d, FOV %.2f rad, streaming %d fps on %s",
+             width, height, camera.getFov(), stream["fps"], cfg["link"]["camera_frames"])
+
+    period = 1.0 / stream["fps"]
+    params = [cv2.IMWRITE_JPEG_QUALITY, stream["jpeg_quality"]]
+    seq = 0
+    next_frame = 0.0
     while robot.step(time_step) != -1:
-        if robot.getTime() < next_log:
+        now = time.monotonic()
+        if now < next_frame:
             continue
-        next_log = robot.getTime() + log_period
-        objects = camera.getRecognitionObjects()
-        if objects:
-            summary = ", ".join(
-                f"id {o.getId()} @px{tuple(o.getPositionOnImage())} size{tuple(o.getSizeOnImage())}"
-                for o in objects
-            )
-            log.info("%d object(s) in view: %s", len(objects), summary)
+        next_frame = now + period
+        raw = camera.getImage()
+        if not raw:
+            continue
+        bgra = np.frombuffer(raw, dtype=np.uint8).reshape(height, width, 4)
+        ok, jpeg = cv2.imencode(".jpg", bgra[:, :, :3], params)
+        if not ok:
+            continue
+        seq += 1
+        meta = {"seq": seq, "sim_time": round(robot.getTime(), 3),
+                "width": width, "height": height}
+        try:
+            pub.send_multipart(encode(FRAME, meta, jpeg.tobytes()), flags=zmq.NOBLOCK)
+        except zmq.Again:
+            pass
 
 
 if __name__ == "__main__":

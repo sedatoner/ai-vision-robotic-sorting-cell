@@ -9,6 +9,7 @@ ultralytics>=8.3,<9        # local evaluation + inference (CPU PyTorch is pulled
 
 # Stage 3/4 - OPC UA client (PLC tests, bridge)
 asyncua>=1.1
+pyzmq>=26
 
 # Later stages (added as each stage is implemented):
 # fastapi, uvicorn

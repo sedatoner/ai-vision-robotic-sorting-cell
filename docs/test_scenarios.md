@@ -35,3 +35,33 @@ PASS  s05_ok_passes           PASS  s11_vision_comm_loss
 PASS  s06_unsure_ok_rejected  PASS  s12_stop_pause
 ALL SCENARIOS PASSED
 ```
+
+## Bridge + vision (stage 4), Webots + PLC + `run_cell.py`
+
+The robot and the LiDAR are stubs in this stage (`bridge.stubs` in `config.yaml`).
+
+| # | Scenario | Steps | Expected |
+|---|---|---|---|
+| B1 | Start-up | PLC running, `python run_cell.py`, start the Webots world, `python plc/tools/plc_cmd.py reset start` | Bridge log `PLC data quality: Good`, PLC Running, belt moves |
+| B2 | OK part | OK part passes the camera | `vision_service` log `Part n: ok 0.9x`, part runs into the OK bin, supervisor log `ok_passed` |
+| B3 | NOK part | Defective part passes the camera | Belt stops at the pick photo eye, robot stub moves the part into the reject bin, belt restarts, supervisor log `nok_rejected` |
+| B4 | Bridge stopped | Ctrl+C on `run_cell.py` | Webots belt stops within 0.5 s (command timeout); PLC Fault, alarm 3 |
+| B5 | Vision service stopped | End only the vision process | PLC Fault, alarm 4 after 2 s; parts passing the camera are rejected (no result) |
+| B6 | PLC stopped | CODESYS Debug → Stop | Bridge `PLC data quality: Stale`, belt stops |
+
+**Smoke tests without Webots (2026-11-17):**
+
+* Vision service with a fake camera stream: test image `img_00065` (grey colour defect) gave
+  `ok 0.60`, which the PLC rejects with the 0.90 rule. A real OK part gave `ok 0.97`. The heartbeat
+  was published.
+* Bridge without a valid PLC login: quality `Bad`, stop commands for the belt and the robot,
+  `cmd.inspect` sent on the camera photo eye edge, reconnect every 2 s.
+
+**Result B1–B3 (2026-11-17, Webots + CODESYS + `run_cell.py`):** **PASSED**.
+
+* 15 parts were inspected at 0.96–0.98 confidence, in 165–196 ms each on the CPU.
+* Ground truth after 12 sorted parts: `ok_passed` 9, `nok_rejected` 3, `ok_rejected` 0,
+  `nok_passed` 0, `lost` 0, which is **100 % sorting accuracy**.
+* Stopping Webots afterwards put the PLC into Fault (alarm 4, no camera frames, so no vision
+  heartbeat). This is the expected fail-safe reaction.
+* B4–B6 were not run separately.

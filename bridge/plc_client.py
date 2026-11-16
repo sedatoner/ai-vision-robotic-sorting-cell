@@ -22,7 +22,7 @@ import logging
 import os
 import socket
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from asyncua import Client, Node, ua
 from asyncua.crypto import security_policies
@@ -114,3 +114,22 @@ class PlcClient:
             value = float(value)
         await node.write_attribute(ua.AttributeIds.Value,
                                    ua.DataValue(ua.Variant(value, variant_type)))
+
+    async def write_many(self, values: dict[str, Any]) -> None:
+        """Write several tags in the given order."""
+        for tag, value in values.items():
+            await self.write(tag, value)
+
+    async def subscribe(self, tags: tuple[str, ...], callback: Callable[[str, Any], None],
+                        period_ms: int = 50) -> Any:
+        """Call ``callback(tag, value)`` whenever one of *tags* changes."""
+        nodes = [self.node(tag) for tag in tags]
+        tag_of = {node.nodeid: tag for node, tag in zip(nodes, tags)}
+
+        class _Handler:
+            def datachange_notification(self, node: Node, val: Any, data: Any) -> None:
+                callback(tag_of.get(node.nodeid, str(node.nodeid)), val)
+
+        subscription = await self.client.create_subscription(period_ms, _Handler())
+        await subscription.subscribe_data_change(nodes)
+        return subscription
