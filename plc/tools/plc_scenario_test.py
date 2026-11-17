@@ -202,8 +202,10 @@ class ScenarioRunner:
         await self.press("Reset")
         await self.expect("Cell.Status.State", IDLE)
         await self.stays("Cell.Conveyor.Run", False, 0.3)       # Reset alone does not start
+        await self.stays("Cell.Robot.SpeedFactor", 0.0, 0.3)    # ... and the robot stays frozen
         await self.press("Start")
         await self.expect("Cell.Status.State", RUNNING)
+        await self.expect("Cell.Robot.SpeedFactor", 1.0)
 
     async def s09_estop(self) -> None:
         await self.plc.write("Cell.Safety.EStopOk", False)

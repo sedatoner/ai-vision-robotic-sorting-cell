@@ -40,7 +40,8 @@ VAR_GLOBAL CONSTANT
     (* Timeouts *)
     c_BRIDGE_TIMEOUT        : TIME := T#1S;  (* OPC UA bridge heartbeat *)
     c_VISION_TIMEOUT        : TIME := T#2S;  (* vision service heartbeat *)
-    c_PICK_TIMEOUT          : TIME := T#15S; (* complete pick cycle *)
+    c_PICK_TIMEOUT          : TIME := T#15S; (* complete pick cycle, ~4 s at full speed *)
+    c_PICK_TIMEOUT_SLOW     : TIME := T#40S; (* same at reduced speed (warning field, ~13 s) *)
 
     (* Part tracking queue between camera and robot *)
     c_QUEUE_SIZE            : INT := 16;

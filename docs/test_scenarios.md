@@ -76,3 +76,24 @@ The robot and the LiDAR are stubs in this stage (`bridge.stubs` in `config.yaml`
 | R4 | Long run | 20+ parts | Sorting accuracy 100 %, no robot alarm, no `no part found` images in `logs/pick_camera` |
 | R5 | Stop during a pick | `plc_cmd.py stop` while the robot moves | PLC Paused, the robot finishes the current pick (enable is kept while active), then the belt stays stopped. The abort path (PickCmd drop) is tested with the protective stop in stage 6 |
 | R6 | Bridge lost | Ctrl+C on `run_cell.py` during a pick | Arm freezes within 0.5 s, PLC Fault |
+
+## LiDAR safety (stage 6), Webots + PLC + `run_cell.py`, `bridge.stubs.lidar: false`
+
+Operator keys in the Webots 3D view: **1** outside (y = 3.0), **2** warning field (y = 1.8), **3** protective field (y = 1.0).
+
+| # | Scenario | Steps | Expected |
+|---|---|---|---|
+| L1 | Free fields | Operator outside, `reset start` | scanner log `warning free, protective free`, PLC Running, belt 100 % |
+| L2 | Warning field | Key 2 | Belt 30 %, robot 30 % (`Cell.Safety.Zone` 1); key 1 → back to 100 % automatically (no Reset needed) |
+| L3 | Pick at 30 % | NOK part picked while the operator is in the warning field | Pick completes (~13 s), no robot timeout alarm |
+| L4 | Protective stop | Key 3 | Belt and robot stop at once, PLC Fault, alarm 6 (protective stop) |
+| L5 | No automatic restart | Key 1 after L4 | Cell stays stopped; the robot does not move |
+| L6 | Reset while occupied | Key 3, `reset` | Reset refused, still Fault |
+| L7 | Restart | Key 1, `reset` → robot still does not move; `start` | Running, an interrupted pick is finished or repeated, sorting stays correct |
+| L8 | Scanner lost | Pause / remove the `safety_scanner` controller (or stop Webots) | Fields treated as occupied → protective stop |
+
+**Result L1–L7 (2026-11-17, Webots + CODESYS + `run_cell.py`):** **PASSED**. The warning field
+slowed the belt and the robot to 30 % and returned to 100 % by itself. A pick at 30 % finished
+without a timeout. The protective field stopped the cell at once. After the operator left,
+nothing restarted, and Reset alone did not move the belt or the robot. Start resumed the cell.
+L8 (scanner lost) was not run separately.

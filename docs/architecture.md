@@ -6,7 +6,7 @@ flowchart LR
         CONV[conveyor_controller<br/>belt + photo eyes]
         CAM[vision_camera<br/>JPEG stream]
         SUP[cell_supervisor<br/>parts, stats]
-        LID[safety_scanner<br/>LiDAR - stage 6]
+        LID[safety_scanner<br/>LiDAR field evaluation]
         UR[ur5e_controller<br/>pick program, IK,<br/>pick camera]
     end
     VIS[vision service<br/>YOLO11n, CPU]
@@ -17,6 +17,7 @@ flowchart LR
     CONV -- conveyor.state --> BR
     SUP -- sim.stats --> BR
     UR -- robot.state --> BR
+    LID -- safety.state --> BR
     BR -- cmd.conveyor / cmd.robot --> CONV
     BR -- cmd.robot --> UR
     CAM -- frames --> VIS
@@ -92,3 +93,24 @@ Webots glue around three pure modules in `webots/lib`, each unit tested:
   in `Cell.Vision.IgnoredPickEdges`. (2) The joint move to a low place pose
   dipped to belt height downstream of the pick point. A unit test now checks
   the clearance over the belt.
+
+## LiDAR safety (stage 6)
+
+* **Scanner = fields only.** `safety_scanner` evaluates two rectangular fields
+  (`webots/lib/safety_fields.py`) and sends only *warning free*, *protective
+  free* and *scanner ok*, like the OSSD outputs of a real safety scanner.
+  Slowing down, stopping, latching and Reset + Start all happen in the PLC
+  (`FB_LidarSafety`, state machine).
+* **Robustness.** A field needs at least 2 rays to count as occupied, so one
+  stray reading cannot stop the line. Release is delayed by 0.5 s, so the
+  gaps between a walking person's legs do not make the field flicker.
+* **Fail-safe.** An invalid scan means `lidar_ok = FALSE` and no field free.
+  A silent scanner means no fresh `safety.state`, and the bridge reports the
+  fields as occupied.
+* **No unexpected restart of the robot.** `Cell.Robot.SpeedFactor` is 0
+  whenever the robot is not enabled. After a protective stop and Reset, the
+  arm stays frozen until Start.
+* **Pick timeout at reduced speed.** 15 s at full speed, 40 s while the speed
+  factor is below 1. A pick takes about 13 s at 30 %.
+* **Note.** In a real cell the fields and the stop would run on a safety PLC
+  or the scanner's OSSDs (PL d). Here they are modelled in the standard PLC.

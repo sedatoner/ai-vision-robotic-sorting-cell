@@ -45,7 +45,7 @@ Symbol Configuration.
 | Tag | Type | Dir | Description |
 |---|---|---|---|
 | `Cell.Robot.PickCmd` | BOOL | Out | Pick the part at the pick position. Stays TRUE until `Done` |
-| `Cell.Robot.SpeedFactor` | REAL | Out | 1.0 normal, 0.3 warning field, 0.0 stop |
+| `Cell.Robot.SpeedFactor` | REAL | Out | 1.0 normal, 0.3 warning field, 0.0 stop or robot not enabled (Idle, Fault, after Reset until Start) |
 | `Cell.Robot.Busy` | BOOL | In | Robot moving |
 | `Cell.Robot.Done` | BOOL | In | Part placed in the reject bin. Reset after `PickCmd` = FALSE |
 | `Cell.Robot.Error` | BOOL | In | Robot error |

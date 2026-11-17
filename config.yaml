@@ -87,6 +87,18 @@ vision:
 lidar:
   device_name: "safety_lidar"
   log_period_s: 1.0
+  # Scanner pose in the world (Robot "safety_scanner" translation + Lidar
+  # rotation in sorting_cell.wbt): forward axis along +y, into the aisle.
+  pose_xy: [0.50, 0.45]
+  yaw_deg: 90.0
+  # Fields: rectangles in world coordinates [x_min, x_max, y_min, y_max].
+  # They start at y = 0.5 so the conveyor, the camera post and the bins are
+  # never inside a field. Operator spots (human.positions): warning y = 1.8,
+  # danger y = 1.0, outside y = 3.0.
+  warning_field: [-1.0, 2.0, 0.5, 2.2]
+  protective_field: [-0.6, 1.6, 0.5, 1.3]
+  min_points: 2             # rays inside a field before it counts as occupied
+  release_delay_s: 0.5      # field must stay empty this long before "free"
 
 human:
   speed_mps: 1.0
@@ -149,7 +161,7 @@ bridge:
   # Stand-ins until the real parts are connected (set false in stage 5 / 6)
   stubs:
     robot: false            # true = cell_supervisor teleports NOK parts (stage 4 stand-in)
-    lidar: true             # bridge reports both LiDAR fields free + scanner OK
+    lidar: false            # true = bridge reports both LiDAR fields free (stage 4 stand-in)
 
 vision_service:
   heartbeat_period_s: 0.2

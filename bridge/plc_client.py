@@ -44,6 +44,11 @@ class PlcClient:
         username = opcua_cfg.get("username")
         password = os.environ.get(opcua_cfg.get("password_env", ""), "")
         if username:
+            if not password:
+                log.warning("Environment variable %s is not set in this terminal: the PLC "
+                            "login will fail (BadIdentityTokenInvalid). PowerShell: "
+                            "$env:%s = \"...\"", opcua_cfg.get("password_env"),
+                            opcua_cfg.get("password_env"))
             self.client.set_user(username)
             self.client.set_password(password)
         self.namespace_index: int | None = None

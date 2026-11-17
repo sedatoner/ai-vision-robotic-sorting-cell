@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <project xmlns="http://www.plcopen.org/xml/tc6_0200">
-  <fileHeader companyName="" productName="CODESYS" productVersion="CODESYS V3.5 SP22 Patch 4" creationDateTime="2026-11-17T02:06:08.120018" />
-  <contentHeader name="SortingCell.project" modificationDateTime="2026-11-17T00:24:35.0607898">
+  <fileHeader companyName="" productName="CODESYS" productVersion="CODESYS V3.5 SP22 Patch 4" creationDateTime="2026-11-17T11:34:27.7732845" />
+  <contentHeader name="SortingCell.project" modificationDateTime="2026-11-17T11:32:40.2156498">
     <coordinateInfo>
       <fbd>
         <scaling x="1" y="1" />
@@ -3222,7 +3222,7 @@ s_Robot(i_Enable := v_RobotEnable AND s_Safety.o_SpeedFactor &gt; 0.0,
         i_Busy := Cell.Robot.Busy,
         i_Done := Cell.Robot.Done,
         i_Error := Cell.Robot.Error,
-        i_Timeout := c_PICK_TIMEOUT);
+        i_Timeout := SEL(s_Safety.o_SpeedFactor &lt; 1.0, c_PICK_TIMEOUT, c_PICK_TIMEOUT_SLOW));
 
 (* ---- 6. Alarms --------------------------------------------------- *)
 s_AlarmCond[c_ALM_ESTOP] := NOT Cell.Safety.EStopOk;
@@ -3256,7 +3256,9 @@ Cell.Conveyor.Run := s_Conveyor.o_Run;
 Cell.Conveyor.SpeedPercent := s_Conveyor.o_SpeedPercent;
 
 Cell.Robot.PickCmd := s_Robot.o_PickCmd;
-Cell.Robot.SpeedFactor := s_Safety.o_SpeedFactor;
+(* The robot may only move while the state allows it: after a protective
+   stop + Reset the arm must not resume its interrupted motion before Start. *)
+Cell.Robot.SpeedFactor := SEL(v_RobotEnable, 0.0, s_Safety.o_SpeedFactor);
 IF s_Robot.o_PickDone THEN
     Cell.Robot.PickCount := Cell.Robot.PickCount + 1;
 END_IF
@@ -3630,7 +3632,18 @@ END_VAR
             <simpleValue value="TIME#15s0ms" />
           </initialValue>
           <documentation>
-            <xhtml xmlns="http://www.w3.org/1999/xhtml"> complete pick cycle </xhtml>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> complete pick cycle, ~4 s at full speed </xhtml>
+          </documentation>
+        </variable>
+        <variable name="c_PICK_TIMEOUT_SLOW">
+          <type>
+            <TIME />
+          </type>
+          <initialValue>
+            <simpleValue value="TIME#40s0ms" />
+          </initialValue>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml"> same at reduced speed (warning field, ~13 s) </xhtml>
           </documentation>
         </variable>
         <variable name="c_QUEUE_SIZE">
@@ -3783,7 +3796,8 @@ VAR_GLOBAL CONSTANT
     (* Timeouts *)
     c_BRIDGE_TIMEOUT        : TIME := T#1S;  (* OPC UA bridge heartbeat *)
     c_VISION_TIMEOUT        : TIME := T#2S;  (* vision service heartbeat *)
-    c_PICK_TIMEOUT          : TIME := T#15S; (* complete pick cycle *)
+    c_PICK_TIMEOUT          : TIME := T#15S; (* complete pick cycle, ~4 s at full speed *)
+    c_PICK_TIMEOUT_SLOW     : TIME := T#40S; (* same at reduced speed (warning field, ~13 s) *)
 
     (* Part tracking queue between camera and robot *)
     c_QUEUE_SIZE            : INT := 16;

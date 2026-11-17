@@ -89,7 +89,7 @@ s_Robot(i_Enable := v_RobotEnable AND s_Safety.o_SpeedFactor > 0.0,
         i_Busy := Cell.Robot.Busy,
         i_Done := Cell.Robot.Done,
         i_Error := Cell.Robot.Error,
-        i_Timeout := c_PICK_TIMEOUT);
+        i_Timeout := SEL(s_Safety.o_SpeedFactor < 1.0, c_PICK_TIMEOUT, c_PICK_TIMEOUT_SLOW));
 
 (* ---- 6. Alarms --------------------------------------------------- *)
 s_AlarmCond[c_ALM_ESTOP] := NOT Cell.Safety.EStopOk;
@@ -123,7 +123,9 @@ Cell.Conveyor.Run := s_Conveyor.o_Run;
 Cell.Conveyor.SpeedPercent := s_Conveyor.o_SpeedPercent;
 
 Cell.Robot.PickCmd := s_Robot.o_PickCmd;
-Cell.Robot.SpeedFactor := s_Safety.o_SpeedFactor;
+(* The robot may only move while the state allows it: after a protective
+   stop + Reset the arm must not resume its interrupted motion before Start. *)
+Cell.Robot.SpeedFactor := SEL(v_RobotEnable, 0.0, s_Safety.o_SpeedFactor);
 IF s_Robot.o_PickDone THEN
     Cell.Robot.PickCount := Cell.Robot.PickCount + 1;
 END_IF
