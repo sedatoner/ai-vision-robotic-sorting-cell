@@ -85,7 +85,7 @@ Webots glue around three pure modules in `webots/lib`, each unit tested:
 * **Fail-safe.** No fresh `cmd.robot` → speed factor 0 → the arm freezes.
   The robot also only homes after start-up once the PLC allows motion.
 * **Cycle time.** About 4.2 s at 100 %, about 14 s at 30 % (LiDAR warning zone).
-  The PLC pick timeout is 15 s. Stage 6 checks this margin.
+  The PLC pick timeout is 15 s at full speed and 40 s at reduced speed (stage 6).
 * **Part tracking during a pick (fix after the first robot test).** In the
   first robot test the next OK part was sorted out. Two causes were found and
   fixed. (1) The pick photo eye can flicker while the robot grips the part

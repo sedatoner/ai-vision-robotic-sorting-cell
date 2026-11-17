@@ -24,7 +24,7 @@ The alarms are implemented in `FB_AlarmManager` and published as `Cell.Alarms[1.
 | 2 | LiDAR fault | 1 | `Cell.Safety.LidarOk` = FALSE (bridge connected) | Check the scanner / bridge, Reset |
 | 3 | OPC UA bridge communication lost | 2 | `Cell.Comm.BridgeHeartbeat` unchanged for 1 s | Restart the bridge, Reset |
 | 4 | Camera / vision communication lost | 2 | `Cell.Vision.Heartbeat` unchanged for 2 s | Restart the vision service, Reset |
-| 5 | Robot timeout / error | 2 | Pick not finished within 15 s, or `Cell.Robot.Error` | Check the robot, Reset |
+| 5 | Robot timeout / error | 2 | Pick not finished within 15 s (40 s while the speed is reduced), or `Cell.Robot.Error` | Check the robot, Reset |
 | 6 | Protective stop | 3 | Person in the LiDAR protective field | Leave the field, Reset, Start |
 
 ## Notes
