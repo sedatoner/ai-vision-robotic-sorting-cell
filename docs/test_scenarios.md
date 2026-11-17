@@ -97,3 +97,21 @@ slowed the belt and the robot to 30 % and returned to 100 % by itself. A pick at
 without a timeout. The protective field stopped the cell at once. After the operator left,
 nothing restarted, and Reset alone did not move the belt or the robot. Start resumed the cell.
 L8 (scanner lost) was not run separately.
+
+## Web panel (stage 7), http://127.0.0.1:8000
+
+| # | Scenario | Steps | Expected |
+|---|---|---|---|
+| W1 | Start-up | `run_cell.py`, Webots running, open the panel, **Reset**, **Start** | Data *Good*, state Running, live video, Start enabled only when ReadyToStart |
+| W2 | Inspection | Parts pass the camera | *Last inspection* shows the frame with green (ok) / red (defect) boxes, counters count |
+| W3 | LiDAR | Operator keys 2 / 3 | Warning / protective field filled, scan points move, zone + speed shown; protective stop → alarm #6 listed |
+| W4 | Alarms | Reset with the operator still in the field | Alarm stays, marked *acknowledged · cause present* |
+| W5 | E-Stop | **E-STOP** | State EStop, alarm #1; E-STOP again, Reset, Start → Running |
+| W6 | Bridge lost | Stop only the bridge process (or `run_cell.py`) | Banner, every value "—", no frozen numbers |
+| W7 | Camera lost | Pause Webots | *NO SIGNAL* over the live video within 1 s |
+
+**Automated (no PLC, no Webots):** `tests/test_web.py` covers the view model, the box drawing,
+command delivery to the bridge, the WebSocket and the inspection image. The panel was also checked
+in a browser with fake bridge data (normal, warning field, fault with alarms, server lost).
+
+**Result W1–W7 (2026-11-17, Webots + CODESYS + `run_cell.py`, browser):** **PASSED**.

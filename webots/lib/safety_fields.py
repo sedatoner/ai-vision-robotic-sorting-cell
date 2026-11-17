@@ -81,15 +81,23 @@ class FieldEvaluator:
         self.min_points = min_points
         self.release = {name: DelayedRelease(release_delay_s) for name in self.fields}
         self.hits = {name: 0 for name in self.fields}
+        self.points: list[tuple[float, float]] = []     # last scan, world (x, y)
+
+    def panel_points(self, max_range: float, every: int = 2) -> list[list[float]]:
+        """Thinned scan points near the scanner, rounded to cm (web panel plan view)."""
+        px, py = self.pose.x, self.pose.y
+        return [[round(x, 2), round(y, 2)] for x, y in self.points[::every]
+                if (x - px) ** 2 + (y - py) ** 2 <= max_range ** 2]
 
     def evaluate(self, ranges: Sequence[float] | None, now: float) -> dict[str, bool]:
         if not scan_valid(ranges, self.rays):
             # A faulty scanner never reports a free field (fail-safe).
             self.hits = {name: 0 for name in self.fields}
+            self.points = []
             for release in self.release.values():
                 release.update(True, now)
             return {"warn_free": False, "prot_free": False, "lidar_ok": False}
-        points = ray_points(ranges, self.fov, self.pose)
+        points = self.points = ray_points(ranges, self.fov, self.pose)
         free = {}
         for name, rect in self.fields.items():
             self.hits[name] = count_in(points, rect)

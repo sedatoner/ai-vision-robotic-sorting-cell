@@ -77,3 +77,11 @@ def test_delayed_release_helper():
     assert not release.update(True, 1.0)
     assert not release.update(False, 1.5)
     assert release.update(False, 2.0)
+
+
+def test_panel_points_thinned_and_limited_to_range():
+    evaluator = make()
+    evaluator.evaluate(scan_with_person(0.5, 1.0), 0.0)
+    near = evaluator.panel_points(max_range=1.0, every=1)
+    assert near and all(abs(x - 0.5) < 0.2 and 0.8 < y < 1.0 for x, y in near)
+    assert evaluator.panel_points(max_range=0.3, every=1) == []

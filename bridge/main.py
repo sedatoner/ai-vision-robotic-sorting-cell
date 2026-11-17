@@ -16,6 +16,11 @@ What the bridge does:
   ``ResultId`` + 1 last (handshake, see docs/tag_list.md).
 * Data quality Good / Stale / Bad (bridge/quality.py). When it is not Good,
   stop commands are sent to the simulation.
+* Web panel (stage 7): button messages (``hmi.cmd``) become PLC pulses
+  (``Cell.Hmi.*``); a button older than ``hmi_max_age_s`` is dropped, so a
+  click made while the PLC was unreachable can never start the cell later.
+  The virtual E-Stop is held here and written as ``Cell.Safety.EStopOk``.
+  ``plc.status`` carries the PLC outputs plus the latest simulation data.
 
 The bridge makes no control decisions; it only moves data.
 
@@ -40,7 +45,8 @@ import zmq.asyncio  # noqa: E402
 from bridge import protocol as p  # noqa: E402
 from bridge.plc_client import PlcClient  # noqa: E402
 from bridge.quality import GOOD, DataQuality  # noqa: E402
-from bridge.signal_map import OUTPUT_TAGS, changed, plc_inputs, rising, sim_commands  # noqa: E402
+from bridge.signal_map import (ALARM_TAGS, OUTPUT_TAGS, changed, hmi_write,  # noqa: E402
+                               plc_inputs, rising, sim_commands)
 from sim_config import load_config, setup_logging  # noqa: E402
 
 log = setup_logging("bridge")
@@ -58,12 +64,15 @@ class Bridge:
         self.vision_heartbeat: int | None = None
         self.inspection_part = 0
         self.last_pe_camera = False
+        self.estop_ok = bool(self.b_cfg["estop_ok"])    # virtual E-Stop (web panel)
+        self.hmi_queue: asyncio.Queue[tuple[float, dict[str, bool]]] = asyncio.Queue()
+        self.last_vision: dict[str, Any] | None = None
 
         ctx = zmq.asyncio.Context.instance()
         self.sub = ctx.socket(zmq.SUB)
         self.sub.bind(cfg["link"]["sim_to_bridge"])
         for topic in (p.CONVEYOR_STATE, p.ROBOT_STATE, p.SAFETY_STATE, p.VISION_RESULT,
-                      p.VISION_HEARTBEAT, p.SIM_STATS):
+                      p.VISION_HEARTBEAT, p.SIM_STATS, p.HMI_CMD):
             self.sub.setsockopt_string(zmq.SUBSCRIBE, topic)
         self.pub = ctx.socket(zmq.PUB)
         self.pub.setsockopt(zmq.LINGER, 0)
@@ -83,11 +92,28 @@ class Bridge:
                     await self.publish(p.CMD_INSPECT, {"part": self.inspection_part})
                 self.last_pe_camera = pe_camera
             elif topic == p.VISION_RESULT:
+                self.last_vision = payload
                 await self.vision_queue.put(payload)
+            elif topic == p.HMI_CMD:
+                self.on_hmi(payload)
             elif topic == p.VISION_HEARTBEAT:
                 self.vision_heartbeat = payload["counter"]
             elif topic == p.SIM_STATS:
                 log.info("Sorting vs ground truth: %s", payload)
+
+    def on_hmi(self, command: dict[str, Any]) -> None:
+        if "estop" in command:
+            pressed = bool(command["estop"])
+            if pressed == self.estop_ok:
+                log.warning("Virtual E-Stop %s (web panel)", "PRESSED" if pressed else "released")
+            self.estop_ok = not pressed
+            return
+        write = hmi_write(command)
+        if write is None:
+            log.warning("Unknown panel command ignored: %s", command)
+            return
+        log.info("Panel button: %s", command["button"])
+        self.hmi_queue.put_nowait((time.monotonic(), write))
 
     async def publish(self, topic: str, payload: dict[str, Any]) -> None:
         await self.pub.send_multipart(p.encode(topic, payload))
@@ -107,9 +133,22 @@ class Bridge:
             conveyor, robot = sim_commands(self.plc_out, quality)
             await self.publish(p.CMD_CONVEYOR, conveyor)
             await self.publish(p.CMD_ROBOT, robot)
-            await self.publish(p.PLC_STATUS, {"quality": quality, **{
-                tag.removeprefix("Cell."): value for tag, value in self.plc_out.items()}})
+            await self.publish(p.PLC_STATUS, self.panel_status(quality))
             await asyncio.sleep(self.b_cfg["command_period_s"])
+
+    def panel_status(self, quality: str) -> dict[str, Any]:
+        """Everything the web panel shows, in one message."""
+        return {
+            "quality": quality,
+            "plc": {tag.removeprefix("Cell."): value for tag, value in self.plc_out.items()},
+            "estop_pressed": not self.estop_ok,
+            "stubs": self.b_cfg["stubs"],
+            "vision": self.last_vision,
+            "safety": self.fresh(p.SAFETY_STATE),
+            "robot": self.fresh(p.ROBOT_STATE),
+            "conveyor": self.fresh(p.CONVEYOR_STATE),
+            "stats": self.sim.get(p.SIM_STATS),
+        }
 
     # ------------------------------------------------------------------ PLC side
     def on_plc_change(self, tag: str, value: Any) -> None:
@@ -122,7 +161,7 @@ class Bridge:
     async def plc_session(self, plc: PlcClient) -> None:
         """One connected session: subscription, heartbeat, inputs, vision results."""
         self.plc_out.clear()
-        await plc.subscribe(OUTPUT_TAGS, self.on_plc_change, period_ms=50)
+        await plc.subscribe(OUTPUT_TAGS + ALARM_TAGS, self.on_plc_change, period_ms=50)
         self.quality.set_connected(True)
         result_id = await plc.read("Cell.Vision.ResultId")
         heartbeat = await plc.read("Cell.Comm.BridgeHeartbeat")
@@ -131,6 +170,8 @@ class Bridge:
         hb_period = self.cfg["opcua"]["heartbeat_period_s"]
         next_hb = 0.0
         stubs = self.b_cfg["stubs"]
+        while not self.hmi_queue.empty():
+            self.hmi_queue.get_nowait()             # clicks from before this session
         log.info("Session running (stubs: %s)", ", ".join(k for k, v in stubs.items() if v) or "none")
 
         while True:
@@ -141,7 +182,7 @@ class Bridge:
                 next_hb = now + hb_period
 
             desired = plc_inputs(self.fresh(p.CONVEYOR_STATE), self.fresh(p.ROBOT_STATE),
-                                 self.fresh(p.SAFETY_STATE), stubs, self.b_cfg["estop_ok"])
+                                 self.fresh(p.SAFETY_STATE), stubs, self.estop_ok)
             delta = changed(desired, written)
             if delta:
                 await plc.write_many(delta)
@@ -150,6 +191,11 @@ class Bridge:
             if self.vision_heartbeat is not None and self.vision_heartbeat != written_vision_hb:
                 await plc.write("Cell.Vision.Heartbeat", self.vision_heartbeat)
                 written_vision_hb = self.vision_heartbeat
+
+            while not self.hmi_queue.empty():
+                stamp, write = self.hmi_queue.get_nowait()
+                if now - stamp <= self.b_cfg["hmi_max_age_s"]:
+                    await plc.write_many(write)
 
             while not self.vision_queue.empty():
                 result = self.vision_queue.get_nowait()

@@ -1,0 +1,131 @@
+/* High-performance HMI style (ISA-101 idea): calm grey surfaces, colour only
+   for states that need attention, so an alarm stands out at a glance. */
+:root {
+  --bg: #1d2024;
+  --card: #262a2f;
+  --line: #3a3f46;
+  --text: #e4e6e9;
+  --muted: #8c939c;
+  --ok: #3fae5a;
+  --warn: #e0a526;
+  --alarm: #e0473e;
+  --info: #4a90d9;
+  --radius: 8px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.4 "Segoe UI", system-ui, sans-serif;
+}
+h1 { font-size: 18px; margin: 0; }
+h2 { font-size: 13px; margin: 0 0 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+b { font-weight: 600; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.hidden { display: none !important; }
+
+/* ---- top bar ---------------------------------------------------------- */
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 16px;
+  padding: 12px 20px; background: #16181b; border-bottom: 1px solid var(--line);
+}
+.title { flex: 1 1 260px; }
+.subtitle { color: var(--muted); font-size: 12px; }
+.badges { display: flex; gap: 8px; }
+.badge {
+  padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--card); color: var(--muted);
+}
+.badge b { color: var(--text); margin-left: 4px; }
+.badge.good { border-color: var(--ok); }
+.badge.good b { color: var(--ok); }
+.badge.warn { border-color: var(--warn); }
+.badge.warn b { color: var(--warn); }
+.badge.alarm { border-color: var(--alarm); background: rgba(224, 71, 62, .15); }
+.badge.alarm b { color: var(--alarm); }
+
+.controls { display: flex; gap: 8px; }
+.btn {
+  min-width: 78px; padding: 9px 14px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--line); background: #31363c; color: var(--text); font-weight: 600;
+}
+.btn:hover:not(:disabled) { background: #3a4048; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn.start.ready { border-color: var(--ok); color: var(--ok); }
+.btn.estop { background: #8e1f19; border-color: #c0392b; color: #fff; }
+.btn.estop.pressed { background: var(--alarm); box-shadow: 0 0 0 3px rgba(224, 71, 62, .35); }
+
+.banner {
+  padding: 10px 20px; background: rgba(224, 71, 62, .18); color: #ffb3ad;
+  border-bottom: 1px solid var(--alarm); font-weight: 600;
+}
+
+/* ---- layout ------------------------------------------------------------ */
+.grid {
+  display: grid; gap: 16px; padding: 16px 20px;
+  grid-template-columns: repeat(6, 1fr);
+}
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; min-width: 0; }
+.camera { grid-column: span 3; }
+.grid > .card:nth-child(3), .grid > .card:nth-child(4) { grid-column: span 2; }
+.alarms-card { grid-column: span 2; }
+.lidar-card { grid-column: span 6; }
+@media (max-width: 1100px) {
+  .camera, .grid > .card:nth-child(3), .grid > .card:nth-child(4),
+  .alarms-card, .lidar-card { grid-column: span 6; }
+}
+
+/* ---- cameras ----------------------------------------------------------- */
+.media { position: relative; aspect-ratio: 4 / 3; background: #111; border-radius: 6px; overflow: hidden; }
+.media img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.overlay {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(17, 17, 17, .85); color: var(--muted); font-weight: 600; letter-spacing: .1em;
+}
+.insp-result { display: flex; gap: 16px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+.pill { padding: 3px 10px; border-radius: 999px; background: #31363c; font-weight: 600; }
+.pill.ok { background: rgba(63, 174, 90, .2); color: var(--ok); }
+.pill.nok { background: rgba(224, 71, 62, .2); color: var(--alarm); }
+
+/* ---- counters / status ------------------------------------------------ */
+.counters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.counter { background: #1f2327; border-radius: 6px; padding: 10px; }
+.counter span { display: block; color: var(--muted); font-size: 12px; }
+.counter b { font-size: 26px; }
+.status { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 0; }
+.status dt { color: var(--muted); }
+.status dd { margin: 0; font-weight: 600; }
+.status dd.warn { color: var(--warn); }
+.status dd.alarm { color: var(--alarm); }
+
+/* ---- alarms ------------------------------------------------------------ */
+.alarms { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.alarms li.alarm {
+  border-left: 4px solid var(--alarm); background: rgba(224, 71, 62, .1);
+  padding: 8px 10px; border-radius: 4px;
+}
+.alarms li.alarm.p3 { border-color: var(--warn); background: rgba(224, 165, 38, .1); }
+.alarms li.alarm.acked { opacity: .7; }
+.alarms .remedy { display: block; color: var(--muted); font-size: 12px; }
+
+/* ---- LiDAR plan view -------------------------------------------------- */
+.plan { width: 100%; height: 360px; background: #1f2327; border-radius: 6px; }
+.plan .belt { fill: #3a3f46; }
+/* The SVG works in world metres, so stroke widths and font sizes are in metres too. */
+.plan .bin { fill: none; stroke: #6b727b; stroke-width: 0.015; stroke-dasharray: 0.04 0.03; }
+.plan .robot { fill: #4a90d9; }
+.plan .scanner { fill: var(--warn); }
+.plan .field { fill: none; stroke-width: 0.02; }
+.plan .field.warn { stroke: var(--warn); }
+.plan .field.prot { stroke: var(--alarm); }
+.plan .field.warn.occupied { fill: rgba(224, 165, 38, .22); }
+.plan .field.prot.occupied { fill: rgba(224, 71, 62, .3); }
+.plan .pt { fill: #9fd3ff; }
+.plan text { fill: var(--muted); font-size: 0.12px; }
+.legend { display: flex; gap: 18px; margin-top: 8px; color: var(--muted); font-size: 12px; flex-wrap: wrap; }
+.sw { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -2px; border-radius: 2px; }
+.sw.warn { border: 2px solid var(--warn); }
+.sw.prot { border: 2px solid var(--alarm); }
+.sw.pts { background: #9fd3ff; border-radius: 50%; }

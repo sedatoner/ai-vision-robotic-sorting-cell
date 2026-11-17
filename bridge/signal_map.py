@@ -20,8 +20,20 @@ OUTPUT_TAGS: tuple[str, ...] = (
     "Cell.Status.PlcHeartbeat", "Cell.Status.ActiveAlarms", "Cell.Status.HighestPriority",
     "Cell.Safety.Zone", "Cell.Safety.ProtectiveStop",
     "Cell.Vision.LastDecision", "Cell.Vision.OkCount", "Cell.Vision.NokCount",
-    "Cell.Robot.PickCount",
+    "Cell.Robot.PickCount", "Cell.Status.UnackedAlarms",
+    "Cell.Vision.MissingResults", "Cell.Safety.SpeedFactor",
 )
+ALARM_COUNT = 6                 # Cell.Alarms[1..6], docs/alarm_list.md
+ALARM_TAGS: tuple[str, ...] = tuple(
+    f"Cell.Alarms[{i}].{field}" for i in range(1, ALARM_COUNT + 1)
+    for field in ("Latched", "Acked", "Condition"))
+
+# Web panel buttons -> PLC pulse tags (the PLC clears each pulse itself)
+HMI_BUTTONS: dict[str, str] = {
+    "start": "Cell.Hmi.Start",
+    "stop": "Cell.Hmi.Stop",
+    "reset": "Cell.Hmi.Reset",
+}
 
 
 def plc_inputs(conveyor: dict[str, Any] | None, robot: dict[str, Any] | None,
@@ -69,3 +81,9 @@ def sim_commands(plc_out: dict[str, Any], quality: str) -> tuple[dict[str, Any],
 
 def rising(previous: bool, current: bool) -> bool:
     return current and not previous
+
+
+def hmi_write(command: dict[str, Any]) -> dict[str, bool] | None:
+    """PLC write for a panel button message, or None if it is not a known button."""
+    tag = HMI_BUTTONS.get(str(command.get("button", "")).lower())
+    return {tag: True} if tag else None

@@ -12,7 +12,7 @@ flowchart LR
     VIS[vision service<br/>YOLO11n, CPU]
     BR[bridge<br/>ZeroMQ <-> OPC UA]
     PLC[CODESYS PLC<br/>all control + safety decisions]
-    WEB[web panel - stage 7]
+    WEB[web panel<br/>FastAPI + WebSocket]
 
     CONV -- conveyor.state --> BR
     SUP -- sim.stats --> BR
@@ -24,8 +24,9 @@ flowchart LR
     BR -- cmd.inspect --> VIS
     VIS -- vision.result / heartbeat --> BR
     BR <-- OPC UA, Basic256Sha256 --> PLC
-    BR -. plc.status .-> WEB
-    CAM -. frames .-> WEB
+    BR -- plc.status --> WEB
+    WEB -- hmi.cmd --> BR
+    CAM -- frames --> WEB
 ```
 
 ## Processes
@@ -35,6 +36,7 @@ flowchart LR
 | Webots controllers | Webots world | Simulated devices. Each controller executes commands and reports its sensors; none of them makes decisions |
 | `ai/vision_service.py` | `run_cell.py` | Runs YOLO on the newest frame when asked. It only reports class and confidence |
 | `bridge/main.py` | `run_cell.py` | One OPC UA session with heartbeat, data quality and reconnect, and the signal mapping |
+| `web/app.py` | `run_cell.py` | Web panel at http://127.0.0.1:8000. It displays data and forwards button clicks. No OPC UA connection |
 | CODESYS Control Win | Windows service | State machine, sorting, safety and alarms |
 
 ## Design decisions
@@ -114,3 +116,32 @@ Webots glue around three pure modules in `webots/lib`, each unit tested:
   factor is below 1. A pick takes about 13 s at 30 %.
 * **Note.** In a real cell the fields and the stop would run on a safety PLC
   or the scanner's OSSDs (PL d). Here they are modelled in the standard PLC.
+
+## Web panel (stage 7)
+
+| Part | Role |
+|---|---|
+| `web/app.py` | FastAPI app. One background thread receives ZeroMQ: `plc.status` from the bridge and camera frames. It serves `/video.mjpg`, `/inspection.jpg`, `/api/layout`, `POST /api/command` and the `/ws` WebSocket |
+| `web/panel_state.py` | View model (unit tested). It decides what may be shown |
+| `web/frames.py` | Frame ring buffer and YOLO box drawing |
+| `web/static/` | Plain HTML/CSS/JS, no framework |
+
+* **Commands through the bridge.** The bridge stays the only OPC UA client. A
+  click becomes `hmi.cmd` → bridge → `Cell.Hmi.*` pulse. The bridge drops
+  clicks older than 1 s and clicks from before a reconnect, so a click made
+  during an outage can never start the cell later. The virtual E-Stop is held
+  in the bridge and written as `Cell.Safety.EStopOk`. It is a demo control,
+  not a safety function.
+* **No stale data (requirement 6).** No `plc.status` for 1 s → quality Bad,
+  and every value is blanked. Bridge quality Stale/Bad → the PLC values are
+  blanked and a banner says why. No camera frame for 1 s → *NO SIGNAL* over
+  the video.
+* **Camera.** The live view is an MJPEG stream in a plain `<img>`. The *last
+  inspection* view shows the exact frame that YOLO saw (`frame_seq`) with its
+  boxes. Boxes on the live view would lag behind the moving part.
+* **HMI style.** Grey surfaces. Colour is used only for states that need
+  attention (ISA-101 idea).
+* **LiDAR plan view.** SVG in world metres: belt, robot, bin, both fields
+  (filled when occupied) and the scan points sent by `safety_scanner`.
+* **Localhost only.** The panel has Start/Reset buttons and no login, so it
+  binds to 127.0.0.1.

@@ -68,7 +68,8 @@ def main() -> None:
                      "ok" if state["lidar_ok"] else "FAULT", evaluator.hits)
         wall = time.monotonic()
         if state != last_state or wall - last_sent >= state_period:
-            link.publish(SAFETY_STATE, {**state, "hits": evaluator.hits})
+            link.publish(SAFETY_STATE, {**state, "hits": evaluator.hits,
+                                        "points": evaluator.panel_points(l_cfg["panel_range_m"])})
             last_state, last_sent = state, wall
 
 

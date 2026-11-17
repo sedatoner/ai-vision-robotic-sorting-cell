@@ -7,9 +7,9 @@ filter by prefix.
 
 Sockets::
 
-    controllers, vision --PUB--> sim_to_bridge  (bridge SUB, bound)
-    bridge              --PUB--> bridge_to_sim  (controllers + vision SUB)
-    vision_camera       --PUB--> camera_frames  (vision service, later web panel)
+    controllers, vision, web --PUB--> sim_to_bridge  (bridge SUB, bound)
+    bridge                   --PUB--> bridge_to_sim  (controllers, vision, web SUB)
+    vision_camera            --PUB--> camera_frames  (vision service, web panel)
 
 Only states and commands travel here; every control decision stays in the PLC.
 """
@@ -26,12 +26,14 @@ SAFETY_STATE = "safety.state"          # {"warn_free", "prot_free", "lidar_ok"} 
 VISION_RESULT = "vision.result"        # see ai/vision_service.py
 VISION_HEARTBEAT = "vision.heartbeat"  # {"counter": int}
 SIM_STATS = "sim.stats"                # ground-truth sorting statistics (supervisor)
+HMI_CMD = "hmi.cmd"                    # web panel: {"button": "start"|"stop"|"reset"}
+                                       #         or {"estop": bool} (virtual E-Stop pressed)
 
 # ---- bridge -> Webots / vision -----------------------------------------
 CMD_CONVEYOR = "cmd.conveyor"          # {"run": bool, "speed_percent": float}
 CMD_ROBOT = "cmd.robot"                # {"pick": bool, "speed_factor": float}
 CMD_INSPECT = "cmd.inspect"            # {"part": int} part reached the camera photo eye
-PLC_STATUS = "plc.status"              # state, quality, alarms ... (for the web panel)
+PLC_STATUS = "plc.status"              # PLC outputs + quality + latest sim data (web panel)
 
 # ---- camera -------------------------------------------------------------
 FRAME = "frame"                        # [topic, {"seq", "time", "width", "height"}, jpeg]

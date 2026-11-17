@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sorting Cell Panel</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="title">
+      <h1>AI Vision Sorting Cell</h1>
+      <span class="subtitle">UR5e · YOLO inspection · LiDAR safety</span>
+    </div>
+    <div class="badges">
+      <div class="badge" id="state-badge" title="PLC cell state">State <b id="state">—</b></div>
+      <div class="badge" id="quality-badge" title="PLC data quality (bridge heartbeat)">Data <b id="quality">—</b></div>
+    </div>
+    <div class="controls">
+      <button id="btn-start" class="btn start" data-button="start">Start</button>
+      <button id="btn-stop" class="btn" data-button="stop">Stop</button>
+      <button id="btn-reset" class="btn" data-button="reset">Reset</button>
+      <button id="btn-estop" class="btn estop" title="Virtual E-Stop (latching)">E-STOP</button>
+    </div>
+  </header>
+
+  <div id="link-banner" class="banner hidden"></div>
+
+  <main class="grid">
+    <section class="card camera">
+      <h2>Live camera</h2>
+      <div class="media">
+        <img id="live" src="/video.mjpg" alt="Live camera">
+        <div id="live-overlay" class="overlay">NO SIGNAL</div>
+      </div>
+    </section>
+
+    <section class="card camera">
+      <h2>Last inspection <span id="insp-part" class="muted"></span></h2>
+      <div class="media">
+        <img id="inspection" alt="Last inspected frame">
+        <div id="insp-overlay" class="overlay">No inspection yet</div>
+      </div>
+      <div class="insp-result">
+        <span id="insp-label" class="pill">—</span>
+        <span>confidence <b id="insp-conf">—</b></span>
+        <span class="muted">inference <span id="insp-ms">—</span> ms</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Production</h2>
+      <div class="counters">
+        <div class="counter"><span>OK</span><b id="ok-count">—</b></div>
+        <div class="counter"><span>NOK</span><b id="nok-count">—</b></div>
+        <div class="counter"><span>Picks</span><b id="pick-count">—</b></div>
+        <div class="counter"><span>No result</span><b id="missing">—</b></div>
+      </div>
+      <p class="muted small" id="accuracy">Ground truth (simulation): —</p>
+    </section>
+
+    <section class="card">
+      <h2>Line status</h2>
+      <dl class="status">
+        <dt>Conveyor</dt><dd id="conveyor">—</dd>
+        <dt>Robot</dt><dd id="robot">—</dd>
+        <dt>Safety speed</dt><dd id="speed-factor">—</dd>
+        <dt>LiDAR zone</dt><dd id="zone">—</dd>
+        <dt>E-Stop</dt><dd id="estop">—</dd>
+      </dl>
+    </section>
+
+    <section class="card alarms-card">
+      <h2>Active alarms <span id="alarm-count" class="muted"></span></h2>
+      <ul id="alarms" class="alarms"><li class="muted">—</li></ul>
+    </section>
+
+    <section class="card lidar-card">
+      <h2>LiDAR fields <span class="muted small">(plan view, operator side up)</span></h2>
+      <svg id="plan" class="plan" role="img" aria-label="LiDAR plan view"></svg>
+      <div class="legend">
+        <span><i class="sw warn"></i>Warning field → 30 %</span>
+        <span><i class="sw prot"></i>Protective field → stop</span>
+        <span><i class="sw pts"></i>Scan points</span>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

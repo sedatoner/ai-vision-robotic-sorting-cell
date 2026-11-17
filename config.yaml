@@ -99,6 +99,7 @@ lidar:
   protective_field: [-0.6, 1.6, 0.5, 1.3]
   min_points: 2             # rays inside a field before it counts as occupied
   release_delay_s: 0.5      # field must stay empty this long before "free"
+  panel_range_m: 3.5        # scan points within this range are sent to the web panel
 
 human:
   speed_mps: 1.0
@@ -157,11 +158,23 @@ bridge:
   command_period_s: 0.1     # PLC outputs re-sent to Webots at least this often
   stale_after_s: 1.0        # PlcHeartbeat unchanged this long -> data quality "Stale"
   reconnect_delay_s: 2.0
-  estop_ok: true            # virtual E-Stop (web panel button in stage 7)
+  estop_ok: true            # virtual E-Stop state at start-up (web panel button)
+  hmi_max_age_s: 1.0        # panel clicks older than this are dropped, never replayed
   # Stand-ins until the real parts are connected (set false in stage 5 / 6)
   stubs:
     robot: false            # true = cell_supervisor teleports NOK parts (stage 4 stand-in)
     lidar: false            # true = bridge reports both LiDAR fields free (stage 4 stand-in)
+
+# ---------------------------------------------------------------------------
+# Stage 7: web panel (python -m web.app, started by run_cell.py)
+# ---------------------------------------------------------------------------
+web:
+  host: "127.0.0.1"         # localhost only: the panel has Start/Reset buttons
+  port: 8000
+  status_timeout_s: 1.0     # no plc.status / camera frame this long -> shown as lost
+  push_period_s: 0.2        # WebSocket refresh of the view model
+  video_fps: 8
+  frame_buffer: 60          # frames kept to find the inspected one (~7 s at 8 fps)
 
 vision_service:
   heartbeat_period_s: 0.2
