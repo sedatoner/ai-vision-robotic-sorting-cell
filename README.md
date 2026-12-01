@@ -11,8 +11,13 @@ the real IEC 61131-3 PLC program over OPC UA.
 
 ![Web panel](docs/images/panel_nok.png)
 
-**Demo video:** [docs/media/demo.mp4](docs/media/demo.mp4): normal run, NOK
-sorting, a person entering the LiDAR fields, Reset + Start.
+## Demo
+
+![Demo: the running cell in Webots](docs/media/demo.gif)
+
+The cell running in Webots: parts on the belt, the UR5e sorting a defective
+part into the reject bin, and the controller log. Full-quality video:
+[docs/media/demo.mp4](docs/media/demo.mp4).
 
 ## Highlights
 
